@@ -1,0 +1,67 @@
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 16px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  .section-title { margin-bottom: 4px; }
+}
+
+.exercise-list { display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
+
+.exercise { padding: 10px 12px; }
+
+.exercise-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  ion-button { margin: 0; }
+}
+
+.exercise-select { flex: 1; font-weight: 700; }
+
+.number {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  background: rgba(var(--ion-color-primary-rgb), 0.15);
+  color: var(--ion-color-primary);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+
+  ion-input {
+    --padding-start: 8px;
+    --padding-end: 8px;
+    background: var(--gt-surface-2);
+    border-radius: 10px;
+    font-size: 0.95rem;
+  }
+}
+
+ion-input.ion-invalid.ion-touched {
+  --highlight-color-invalid: var(--ion-color-danger);
+}
+
+ion-footer ion-toolbar { --padding-start: 16px; --padding-end: 16px; --padding-bottom: 8px; }
+.save { --border-radius: 14px; font-weight: 700; margin: 0; }

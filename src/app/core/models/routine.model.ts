@@ -2,6 +2,8 @@ import { MuscleGroup, RoutineExercise } from './exercise.model';
 
 export type Level = 'Principiante' | 'Intermedio' | 'Avanzado';
 
+export const LEVELS: Level[] = ['Principiante', 'Intermedio', 'Avanzado'];
+
 export interface Routine {
   id: number;
   name: string;
@@ -11,3 +13,6 @@ export interface Routine {
   durationMin: number;
   exercises: RoutineExercise[];
 }
+
+/** Datos para crear o editar una rutina: todo excepto el id, que asigna el servicio. */
+export type RoutineData = Omit<Routine, 'id'>;

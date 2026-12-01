@@ -7,6 +7,16 @@ export type MuscleGroup =
   | 'Core'
   | 'Cuerpo completo';
 
+export const MUSCLE_GROUPS: MuscleGroup[] = [
+  'Pecho',
+  'Espalda',
+  'Pierna',
+  'Hombro',
+  'Brazo',
+  'Core',
+  'Cuerpo completo',
+];
+
 /** Ejercicio del catálogo. Existe una sola vez y se reutiliza en varias rutinas. */
 export interface Exercise {
   id: number;

@@ -32,7 +32,8 @@ También funciona con `npm start` (abre en `http://localhost:4200`). Para verlo 
 | --- | --- | --- |
 | Inicio | `/tabs/home` | Bienvenida, rutina del día, entrenamientos completados, minutos entrenados y accesos rápidos |
 | Mis rutinas | `/tabs/routines` | Lista de rutinas con grupo muscular, número de ejercicios y duración |
-| Detalle de rutina | `/tabs/routines/:id` | Ejercicios con series, repeticiones, peso recomendado, descanso y botón para comenzar |
+| Detalle de rutina | `/tabs/routines/:id` | Ejercicios con series, repeticiones, peso recomendado, descanso; botones para editar y eliminar |
+| Nueva / editar rutina | `/tabs/routines/new` · `/tabs/routines/:id/edit` | Formulario con validaciones para crear o modificar una rutina y sus ejercicios |
 
 ## Estructura
 
@@ -41,12 +42,13 @@ src/app/
 ├── core/
 │   ├── models/        Interfaces del modelo de datos
 │   ├── data/          Datos simulados (mock-data.ts)
-│   └── services/      RoutineService: único punto de acceso a los datos
+│   └── services/      Acceso a datos: RoutineService (CRUD), ExerciseService, WorkoutService
 ├── pages/
 │   ├── tabs/          Barra inferior de navegación
 │   ├── home/          Inicio
 │   ├── routines/      Mis rutinas
-│   └── routine-detail/ Detalle de rutina
+│   ├── routine-detail/ Detalle de rutina
+│   └── routine-form/  Crear y editar rutinas
 ├── shared/components/ Componentes reutilizables (tarjeta de rutina)
 ├── app.routes.ts      Rutas de la aplicación
 └── app.config.ts      Configuración de Ionic, router e idioma (es-MX)
@@ -103,6 +105,20 @@ classDiagram
 - **WorkoutSession** registra cada entrenamiento realizado.
 - Por ahora hay un solo usuario y los datos son simulados (`src/app/core/data/mock-data.ts`).
 
+## Servicios de acceso a datos
+
+Las páginas nunca leen los datos directamente: todo pasa por los servicios de `src/app/core/services/`.
+
+| Servicio | Responsabilidad | Métodos |
+| --- | --- | --- |
+| `RoutineService` | CRUD de rutinas | `getAll`, `getById`, `create`, `update`, `delete` |
+| `ExerciseService` | Catálogo de ejercicios (solo lectura) | `getAll`, `getById` |
+| `WorkoutService` | Usuario y entrenamientos registrados | `sessions`, `getUser` |
+
+`RoutineService` guarda las rutinas en un `signal`, así que la lista, el detalle y el inicio se actualizan solos después de crear, editar o eliminar. También valida los datos (nombre obligatorio, al menos un ejercicio, series y repeticiones mayores a 0) y lanza un error con mensaje si algo no es válido.
+
+![Diagrama de clases](docs/diagrama-clases.png)
+
 ## Capturas
 
 | Inicio | Mis rutinas | Detalle de rutina |
@@ -116,7 +132,7 @@ Los prompts utilizados y qué código generado por IA se aceptó, modificó o de
 ## Avance por secciones
 
 - [x] Sección 1: proyecto base, tres vistas y modelo inicial de datos
-- [ ] Sección 2: servicios con operaciones CRUD
+- [x] Sección 2: servicios con operaciones CRUD
 - [ ] Sección 3: persistencia local
 - [ ] Sección 4: operación offline y manejo de errores
 - [ ] Versión 1.0: APK, video y bitácora final

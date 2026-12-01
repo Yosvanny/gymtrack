@@ -1,0 +1,90 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/routines" text="Cancelar" icon="" />
+    </ion-buttons>
+    <ion-title>{{ editId === null ? 'Nueva rutina' : 'Editar rutina' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="gt-card fields">
+      <ion-input
+        formControlName="name"
+        label="Nombre"
+        labelPlacement="stacked"
+        placeholder="Ej. Espalda y bíceps"
+        errorText="El nombre es obligatorio (máx. 40 caracteres)."
+      />
+      <ion-textarea
+        formControlName="description"
+        label="Descripción"
+        labelPlacement="stacked"
+        placeholder="¿En qué se enfoca esta rutina?"
+        [autoGrow]="true"
+      />
+      <div class="row">
+        <ion-select formControlName="muscleGroup" label="Grupo muscular" labelPlacement="stacked" interface="action-sheet">
+          @for (group of muscleGroups; track group) {
+            <ion-select-option [value]="group">{{ group }}</ion-select-option>
+          }
+        </ion-select>
+        <ion-select formControlName="level" label="Nivel" labelPlacement="stacked" interface="action-sheet">
+          @for (level of levels; track level) {
+            <ion-select-option [value]="level">{{ level }}</ion-select-option>
+          }
+        </ion-select>
+      </div>
+      <ion-input
+        formControlName="durationMin"
+        type="number"
+        label="Duración (min)"
+        labelPlacement="stacked"
+        errorText="Entre 5 y 240 minutos."
+      />
+    </div>
+
+    <div class="section-head">
+      <h3 class="section-title">Ejercicios ({{ exerciseRows.length }})</h3>
+      <ion-button fill="clear" size="small" (click)="addExercise()">
+        <ion-icon slot="start" name="add-circle-outline" />
+        Agregar
+      </ion-button>
+    </div>
+
+    <div formArrayName="exercises" class="exercise-list">
+      @for (row of exerciseRows.controls; track row; let i = $index) {
+        <div class="gt-card exercise" [formGroupName]="i">
+          <div class="exercise-head">
+            <span class="number">{{ i + 1 }}</span>
+            <ion-select formControlName="exerciseId" aria-label="Ejercicio" interface="action-sheet" class="exercise-select">
+              @for (ex of exercises; track ex.id) {
+                <ion-select-option [value]="ex.id">{{ ex.name }}</ion-select-option>
+              }
+            </ion-select>
+            @if (exerciseRows.length > 1) {
+              <ion-button fill="clear" color="medium" (click)="removeExercise(i)" aria-label="Quitar ejercicio">
+                <ion-icon slot="icon-only" name="close-circle" />
+              </ion-button>
+            }
+          </div>
+          <div class="grid">
+            <ion-input formControlName="sets" type="number" label="Series" labelPlacement="stacked" />
+            <ion-input formControlName="repetitions" type="number" label="Reps" labelPlacement="stacked" />
+            <ion-input formControlName="weight" type="number" label="Peso kg" labelPlacement="stacked" />
+            <ion-input formControlName="restSec" type="number" label="Desc. s" labelPlacement="stacked" />
+          </div>
+        </div>
+      }
+    </div>
+  </form>
+</ion-content>
+
+<ion-footer class="ion-no-border">
+  <ion-toolbar>
+    <ion-button expand="block" class="save" (click)="save()">
+      {{ editId === null ? 'Crear rutina' : 'Guardar cambios' }}
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

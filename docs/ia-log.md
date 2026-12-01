@@ -45,6 +45,55 @@ Las capturas de cada conversación están en `docs/evidencias/prompts/`.
 | Cuatro recuadros de resumen en el detalle (duración, ejercicios, series, nivel) | **Modificado** | La palabra "Principiante" no cabía; el nivel pasó a una etiqueta bajo el título. |
 | Botón "Comenzar entrenamiento" funcional | **Pospuesto** | Por ahora muestra un aviso; el registro real llega en las secciones 2 y 3. |
 
-### Prompt 3: (pendiente)
+### Prompt 3: Error al subir el repositorio
 
-> Agrega aquí tu tercer prompt real, por ejemplo cuando le pidas a la IA que te explique alguna parte del código o que revise un error al ejecutarlo en tu computadora. Incluye la fecha, el prompt, qué respondió y qué aceptaste, modificaste o descartaste.
+**Fecha:** 1 de diciembre de 2026
+
+**Prompt:** Compartí la salida de la terminal al intentar subir el proyecto:
+
+```
+$ git push -u origin main
+remote: Repository not found.
+fatal: repository 'https://github.com/yosvanny/gymtrack.git/' not found
+
+$ git remote add origin https://github.com/Yosvanny/gymtrack.git
+error: remote origin already exists.
+```
+
+**Respuesta de la IA:** Explicó que `git push` no crea el repositorio y que `origin` ya existía, así que debía corregirse con `git remote set-url` en lugar de volver a agregarlo. Como segunda causa posible señaló credenciales guardadas de otra cuenta.
+
+| Propuesta | Decisión | Motivo |
+| --- | --- | --- |
+| Crear el repositorio en GitHub antes de hacer push | **Aceptado** | El repositorio no existía todavía. |
+| Corregir el remoto con `git remote set-url origin ...` | **Aceptado** | Resolvió el error "Repository not found". |
+
+---
+
+## Sección 2: Modelado y objetos de acceso a datos
+
+### Prompt 1: Implementación de servicios y CRUD
+
+**Fecha:** 1 de diciembre de 2026
+
+**Prompt:**
+
+> SECCIÓN 2: Modelado y objetos de acceso a datos. Diseñar las entidades que utilizará la aplicación e implementar una capa de acceso a datos utilizando servicios de Angular/Ionic. Entregarán: Modelo de datos. Interfaces TypeScript. Servicios para acceso a datos. Operaciones CRUD básicas. Código fuente actualizado en Git. Diagrama sencillo de clases o entidades. Documento breve explicando cómo se utilizó IA para generar o revisar el modelo.
+>
+> Empezamos la sección 2.
+
+**Respuesta de la IA:** Dividió el acceso a datos en tres servicios, implementó el CRUD de rutinas con validaciones, agregó una página de formulario para crear y editar, botones de editar y eliminar (con confirmación) en el detalle, y probó el flujo completo en el navegador.
+
+| Propuesta o código | Decisión | Motivo |
+| --- | --- | --- |
+| Separar el acceso a datos en `RoutineService`, `ExerciseService` y `WorkoutService` | **Aceptado** | Cada servicio tiene una sola responsabilidad; antes todo estaba en `RoutineService`. |
+| Guardar las rutinas en un `signal` | **Aceptado** | Las páginas se actualizan solas después de crear, editar o eliminar. |
+| Validaciones dentro de `RoutineService` | **Aceptado** | Los datos inválidos no entran aunque una página olvide validar. |
+| Tipo `RoutineData` (`Omit<Routine, 'id'>`) | **Aceptado** | Al crear, el id lo asigna el servicio, no la página. |
+| Una sola página de formulario para crear y editar | **Aceptado** | Evita duplicar el formulario; se distingue por la ruta. |
+| Valores numéricos del formulario | **Modificado** | `ion-input` devuelve texto; se agregó la conversión con `Number()` antes de guardar. |
+| `getTodayRoutine()` dentro del servicio | **Modificado** | Se movió a un `computed` en la página de Inicio porque es lógica de presentación. |
+| Método `add()` en `WorkoutService` | **Descartado** | No se usa todavía; se implementa con el registro de entrenamientos en la sección 3. |
+
+### Revisión del modelo con IA
+
+El modelo de datos se revisó con IA desde la sección 1 (prompt 1). Esa revisión detectó que `Exercise` mezclaba los datos del catálogo con la configuración de cada rutina; separarlo en `Exercise` y `RoutineExercise` es lo que permite que el CRUD edite las series, repeticiones y peso de una rutina sin modificar el catálogo.

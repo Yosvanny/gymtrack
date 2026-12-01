@@ -5,6 +5,7 @@
   </header>
 
   <!-- Rutina del día -->
+  @if (todayRoutine(); as todayRoutine) {
   <section class="today">
     <span class="today-label">Rutina de hoy</span>
     <h2>{{ todayRoutine.name }}</h2>
@@ -14,17 +15,18 @@
       Ver rutina
     </ion-button>
   </section>
+  }
 
   <!-- Entrenamientos completados -->
   <div class="stats">
     <div class="gt-card stat">
       <ion-icon name="trophy" />
-      <strong>{{ sessions.length }}</strong>
+      <strong>{{ sessions().length }}</strong>
       <span class="muted">Entrenamientos</span>
     </div>
     <div class="gt-card stat">
       <ion-icon name="time-outline" />
-      <strong>{{ totalMinutes }}</strong>
+      <strong>{{ totalMinutes() }}</strong>
       <span class="muted">Minutos</span>
     </div>
     <div class="gt-card stat">
@@ -37,7 +39,7 @@
   <!-- Acceso rápido a rutinas -->
   <h3 class="section-title">Acceso rápido</h3>
   <div class="quick">
-    @for (routine of routines; track routine.id) {
+    @for (routine of routines(); track routine.id) {
       <a class="quick-item" [routerLink]="['/tabs/routines', routine.id]">
         <span class="quick-letter">{{ routine.name.charAt(0) }}</span>
         <span>{{ routine.name }}</span>
@@ -47,7 +49,7 @@
 
   <h3 class="section-title">Últimos entrenamientos</h3>
   <div class="history">
-    @for (session of sessions; track session.id) {
+    @for (session of sessions(); track session.id) {
       <div class="gt-card history-item">
         <div>
           <strong>{{ routineName(session.routineId) }}</strong>

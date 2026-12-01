@@ -4,11 +4,21 @@
       <ion-back-button defaultHref="/tabs/routines" text="Rutinas" />
     </ion-buttons>
     <ion-title>Detalle</ion-title>
+    @if (routine()) {
+      <ion-buttons slot="end">
+        <ion-button [routerLink]="['/tabs/routines', id, 'edit']" aria-label="Editar rutina">
+          <ion-icon slot="icon-only" name="create-outline" />
+        </ion-button>
+        <ion-button color="danger" (click)="confirmDelete()" aria-label="Eliminar rutina">
+          <ion-icon slot="icon-only" name="trash-outline" />
+        </ion-button>
+      </ion-buttons>
+    }
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
-  @if (routine; as r) {
+  @if (routine(); as r) {
     <h1 class="title">{{ r.name }}</h1>
     <span class="chip">{{ r.muscleGroup }} · {{ r.level }}</span>
     <p class="muted">{{ r.description }}</p>
@@ -16,7 +26,7 @@
     <div class="summary">
       <div><strong>{{ r.durationMin }}</strong><span class="muted">min</span></div>
       <div><strong>{{ r.exercises.length }}</strong><span class="muted">ejercicios</span></div>
-      <div><strong>{{ totalSets }}</strong><span class="muted">series</span></div>
+      <div><strong>{{ totalSets() }}</strong><span class="muted">series</span></div>
     </div>
 
     <h3 class="section-title">Ejercicios</h3>
@@ -44,7 +54,7 @@
   }
 </ion-content>
 
-@if (routine) {
+@if (routine()) {
   <ion-footer class="ion-no-border">
     <ion-toolbar>
       <ion-button expand="block" class="start" (click)="startWorkout()">

@@ -1,39 +1,65 @@
-import { Injectable } from '@angular/core';
-import { Exercise, Routine, User, WorkoutSession } from '../models';
-import { MOCK_EXERCISES, MOCK_ROUTINES, MOCK_SESSIONS, MOCK_USER } from '../data/mock-data';
+import { Injectable, signal } from '@angular/core';
+import { MOCK_ROUTINES } from '../data/mock-data';
+import { Routine, RoutineData } from '../models';
 
 /**
- * Punto único de acceso a los datos. Las páginas nunca leen los datos simulados directamente,
- * así en las siguientes secciones solo cambia este servicio (CRUD y persistencia).
+ * Acceso a datos de rutinas con operaciones CRUD.
+ * Los datos viven en memoria (signal) a partir de los datos simulados;
+ * en la sección 3 este servicio pasará a guardarlos en almacenamiento local.
  */
 @Injectable({ providedIn: 'root' })
 export class RoutineService {
-  getUser(): User {
-    return MOCK_USER;
+  private readonly _routines = signal<Routine[]>(structuredClone(MOCK_ROUTINES));
+
+  /** Lista de rutinas de solo lectura; las páginas se actualizan solas cuando cambia. */
+  readonly routines = this._routines.asReadonly();
+
+  // READ
+  getAll(): Routine[] {
+    return this._routines();
   }
 
-  getRoutines(): Routine[] {
-    return MOCK_ROUTINES;
+  getById(id: number): Routine | undefined {
+    return this._routines().find((r) => r.id === id);
   }
 
-  getRoutineById(id: number): Routine | undefined {
-    return MOCK_ROUTINES.find((r) => r.id === id);
+  // CREATE
+  create(data: RoutineData): Routine {
+    this.validate(data);
+    const routine: Routine = { ...structuredClone(data), id: this.nextId() };
+    this._routines.update((list) => [...list, routine]);
+    return routine;
   }
 
-  getExerciseById(id: number): Exercise | undefined {
-    return MOCK_EXERCISES.find((e) => e.id === id);
+  // UPDATE
+  update(id: number, data: RoutineData): Routine {
+    this.validate(data);
+    if (!this.getById(id)) {
+      throw new Error('La rutina que intentas editar ya no existe.');
+    }
+    const updated: Routine = { ...structuredClone(data), id };
+    this._routines.update((list) => list.map((r) => (r.id === id ? updated : r)));
+    return updated;
   }
 
-  getSessions(): WorkoutSession[] {
-    return [...MOCK_SESSIONS].sort((a, b) => b.date.localeCompare(a.date));
+  // DELETE
+  delete(id: number): void {
+    if (!this.getById(id)) {
+      throw new Error('La rutina que intentas eliminar ya no existe.');
+    }
+    this._routines.update((list) => list.filter((r) => r.id !== id));
   }
 
-  /** Rutina sugerida para hoy: la siguiente en la lista después de la última realizada. */
-  getTodayRoutine(): Routine {
-    const last = this.getSessions()[0];
-    const routines = this.getRoutines();
-    if (!last) return routines[0];
-    const index = routines.findIndex((r) => r.id === last.routineId);
-    return routines[(index + 1) % routines.length];
+  private nextId(): number {
+    return Math.max(0, ...this._routines().map((r) => r.id)) + 1;
+  }
+
+  private validate(data: RoutineData): void {
+    if (!data.name.trim()) throw new Error('La rutina necesita un nombre.');
+    if (data.durationMin <= 0) throw new Error('La duración debe ser mayor a 0.');
+    if (data.exercises.length === 0) throw new Error('Agrega al menos un ejercicio.');
+    if (data.exercises.some((e) => e.sets <= 0 || e.repetitions <= 0)) {
+      throw new Error('Cada ejercicio necesita al menos 1 serie y 1 repetición.');
+    }
   }
 }
