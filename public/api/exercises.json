@@ -1,0 +1,138 @@
+{
+  "version": 2,
+  "updatedAt": "2026-12-01",
+  "exercises": [
+    {
+      "id": 1,
+      "name": "Sentadilla",
+      "muscleGroup": "Pierna",
+      "equipment": "Barra"
+    },
+    {
+      "id": 2,
+      "name": "Peso muerto rumano",
+      "muscleGroup": "Pierna",
+      "equipment": "Barra"
+    },
+    {
+      "id": 3,
+      "name": "Prensa de piernas",
+      "muscleGroup": "Pierna",
+      "equipment": "Máquina"
+    },
+    {
+      "id": 4,
+      "name": "Extensión de cuádriceps",
+      "muscleGroup": "Pierna",
+      "equipment": "Máquina"
+    },
+    {
+      "id": 5,
+      "name": "Press de banca",
+      "muscleGroup": "Pecho",
+      "equipment": "Barra"
+    },
+    {
+      "id": 6,
+      "name": "Press inclinado",
+      "muscleGroup": "Pecho",
+      "equipment": "Mancuernas"
+    },
+    {
+      "id": 7,
+      "name": "Aperturas en polea",
+      "muscleGroup": "Pecho",
+      "equipment": "Polea"
+    },
+    {
+      "id": 8,
+      "name": "Fondos en paralelas",
+      "muscleGroup": "Brazo",
+      "equipment": "Peso corporal"
+    },
+    {
+      "id": 9,
+      "name": "Extensión de tríceps en polea",
+      "muscleGroup": "Brazo",
+      "equipment": "Polea"
+    },
+    {
+      "id": 10,
+      "name": "Dominadas",
+      "muscleGroup": "Espalda",
+      "equipment": "Barra fija"
+    },
+    {
+      "id": 11,
+      "name": "Remo con barra",
+      "muscleGroup": "Espalda",
+      "equipment": "Barra"
+    },
+    {
+      "id": 12,
+      "name": "Press militar",
+      "muscleGroup": "Hombro",
+      "equipment": "Barra"
+    },
+    {
+      "id": 13,
+      "name": "Plancha",
+      "muscleGroup": "Core",
+      "equipment": "Peso corporal"
+    },
+    {
+      "id": 14,
+      "name": "Jalón al pecho",
+      "muscleGroup": "Espalda",
+      "equipment": "Polea"
+    },
+    {
+      "id": 15,
+      "name": "Remo con mancuerna",
+      "muscleGroup": "Espalda",
+      "equipment": "Mancuernas"
+    },
+    {
+      "id": 16,
+      "name": "Curl de bíceps con barra",
+      "muscleGroup": "Brazo",
+      "equipment": "Barra"
+    },
+    {
+      "id": 17,
+      "name": "Curl martillo",
+      "muscleGroup": "Brazo",
+      "equipment": "Mancuernas"
+    },
+    {
+      "id": 18,
+      "name": "Elevaciones laterales",
+      "muscleGroup": "Hombro",
+      "equipment": "Mancuernas"
+    },
+    {
+      "id": 19,
+      "name": "Zancadas",
+      "muscleGroup": "Pierna",
+      "equipment": "Mancuernas"
+    },
+    {
+      "id": 20,
+      "name": "Hip thrust",
+      "muscleGroup": "Pierna",
+      "equipment": "Barra"
+    },
+    {
+      "id": 21,
+      "name": "Elevación de piernas colgado",
+      "muscleGroup": "Core",
+      "equipment": "Barra fija"
+    },
+    {
+      "id": 22,
+      "name": "Curl femoral",
+      "muscleGroup": "Pierna",
+      "equipment": "Máquina"
+    }
+  ]
+}

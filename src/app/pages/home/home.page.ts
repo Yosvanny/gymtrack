@@ -1,21 +1,26 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonButton, IonContent, IonIcon } from '@ionic/angular';
+import { IonButton, IonContent, IonIcon, IonSpinner, ToastController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { barbell, flame, timeOutline, trophy } from 'ionicons/icons';
+import { barbell, cloudDoneOutline, cloudOfflineOutline, flame, refresh, timeOutline, trophy } from 'ionicons/icons';
+import { ExerciseService } from '../../core/services/exercise.service';
+import { NetworkService } from '../../core/services/network.service';
 import { RoutineService } from '../../core/services/routine.service';
 import { WorkoutService } from '../../core/services/workout.service';
 
 @Component({
   selector: 'app-home',
-  imports: [IonContent, IonButton, IonIcon, RouterLink, DatePipe],
+  imports: [IonContent, IonButton, IonIcon, IonSpinner, RouterLink, DatePipe],
   templateUrl: './home.page.html',
   styleUrl: './home.page.scss',
 })
 export class HomePage {
   private routineService = inject(RoutineService);
   private workoutService = inject(WorkoutService);
+  private toastController = inject(ToastController);
+  readonly catalog = inject(ExerciseService);
+  readonly network = inject(NetworkService);
 
   user = this.workoutService.getUser();
   routines = this.routineService.routines;
@@ -31,7 +36,20 @@ export class HomePage {
   });
 
   constructor() {
-    addIcons({ barbell, flame, timeOutline, trophy });
+    addIcons({ barbell, flame, timeOutline, trophy, cloudDoneOutline, cloudOfflineOutline, refresh });
+  }
+
+  async updateCatalog(): Promise<void> {
+    const updated = await this.catalog.refresh();
+    const toast = await this.toastController.create({
+      message: updated
+        ? `Catálogo actualizado: ${this.catalog.exercises().length} ejercicios.`
+        : `No se pudo actualizar: ${this.catalog.lastError()} Se usa la versión guardada.`,
+      duration: 3000,
+      position: 'top',
+      color: updated ? undefined : 'warning',
+    });
+    await toast.present();
   }
 
   routineName(id: number): string {

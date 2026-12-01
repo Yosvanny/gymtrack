@@ -13,6 +13,7 @@ Desarrollar una aplicación móvil que permita a los usuarios consultar rutinas 
 - TypeScript
 - Capacitor 9 (para generar la app Android)
 - Capacitor Preferences (persistencia local)
+- Capacitor Network (detección de conexión)
 - Git
 
 ## Cómo ejecutarlo
@@ -115,9 +116,10 @@ Las páginas nunca leen los datos directamente: todo pasa por los servicios de `
 | Servicio | Responsabilidad | Métodos |
 | --- | --- | --- |
 | `RoutineService` | CRUD de rutinas | `getAll`, `getById`, `create`, `update`, `delete` |
-| `ExerciseService` | Catálogo de ejercicios (solo lectura) | `getAll`, `getById` |
+| `ExerciseService` | Catálogo de ejercicios descargado de internet con caché | `getAll`, `getById`, `loadCache`, `refresh` |
 | `WorkoutService` | Usuario y entrenamientos registrados | `sessions`, `getUser`, `add` |
 | `StorageService` | Lectura y escritura en almacenamiento local | `get`, `set`, `remove` |
+| `NetworkService` | Estado de la conexión a internet | `online`, `init` |
 
 `RoutineService` guarda las rutinas en un `signal`, así que la lista, el detalle y el inicio se actualizan solos después de crear, editar o eliminar. También valida los datos (nombre obligatorio, al menos un ejercicio, series y repeticiones mayores a 0) y lanza un error con mensaje si algo no es válido.
 
@@ -137,6 +139,31 @@ Los datos se guardan con [Capacitor Preferences](https://capacitorjs.com/docs/ap
 - Cada operación de crear, editar o eliminar actualiza el `signal` y después guarda la lista completa.
 - Para empezar de cero en el navegador: DevTools → Application → Local Storage → borrar las claves `CapacitorStorage.gymtrack.*`.
 
+## Operación sin conexión y manejo de errores
+
+**Detección de conexión.** `NetworkService` usa Capacitor Network. Sin conexión aparece un aviso fijo ("Sin conexión · usando datos guardados") y un mensaje; al volver la conexión, la app avisa y actualiza el catálogo sola.
+
+**Estrategia de caché.** El catálogo de ejercicios se descarga de [`public/api/exercises.json`](public/api/exercises.json) en GitHub:
+
+1. Al abrir la app se muestra la última versión guardada en caché (o el catálogo incluido en la app si nunca se ha descargado).
+2. Si hay conexión, se descarga en segundo plano con un límite de 6 segundos y se actualiza la caché.
+3. Si la descarga falla, la app sigue con la versión guardada y en Inicio se muestra el motivo.
+
+Las rutinas y los entrenamientos son locales, así que todo el CRUD funciona sin conexión.
+
+**Manejo de errores.**
+
+| Falla | Qué hace la app |
+| --- | --- |
+| Sin internet | Usa la caché, muestra el aviso y desactiva el botón de actualizar |
+| Servidor lento o caído | Corta a los 6 s o ante un error HTTP y muestra el motivo en Inicio |
+| Catálogo con formato inválido | Lo rechaza y conserva la versión anterior |
+| Error al guardar en el dispositivo | Revierte el cambio en pantalla y muestra un mensaje |
+| Datos guardados dañados | Los ignora y carga los datos de ejemplo |
+| Cualquier otro error | `GlobalErrorHandler` lo registra y muestra un mensaje |
+
+Los problemas encontrados durante el desarrollo están en [docs/bitacora-problemas.md](docs/bitacora-problemas.md).
+
 ## Capturas
 
 | Inicio | Mis rutinas | Detalle de rutina |
@@ -152,7 +179,7 @@ Los prompts utilizados y qué código generado por IA se aceptó, modificó o de
 - [x] Sección 1: proyecto base, tres vistas y modelo inicial de datos
 - [x] Sección 2: servicios con operaciones CRUD
 - [x] Sección 3: persistencia local
-- [ ] Sección 4: operación offline y manejo de errores
+- [x] Sección 4: operación offline y manejo de errores
 - [ ] Versión 1.0: APK, video y bitácora final
 
 ## Autor

@@ -124,3 +124,29 @@ El modelo de datos se revisó con IA desde la sección 1 (prompt 1). Esa revisi�
 | Método `add()` en `WorkoutService` (descartado en la sección 2) | **Aceptado** | Ahora sí se usa: guarda el entrenamiento al terminarlo. |
 | Método `delete()` para entrenamientos | **Descartado** | No hay ninguna pantalla que lo use todavía. |
 | Vista "Entrenamiento en curso" | **Aceptado** | Cumple el objetivo de registrar entrenamientos y permite demostrar la persistencia en el video. |
+
+---
+
+## Sección 4: Aplicación offline y recuperación de fallos
+
+### Prompt 1: Implementación del modo sin conexión
+
+**Fecha:** 1 de diciembre de 2026
+
+**Prompt:**
+
+> SECCIÓN 4: Aplicación offline y recuperación de fallos. Implementar una estrategia básica para que la aplicación pueda reaccionar ante problemas de conexión o fallos en el acceso a los datos. Entregarán: Detección de estado de conexión. Manejo de errores. Mensajes adecuados al usuario. Estrategia de caché o almacenamiento temporal. Prueba de funcionamiento sin conexión. Bitácora con al menos tres problemas encontrados y cómo fueron solucionados con o sin ayuda de IA.
+>
+> Sección 4.
+
+**Respuesta de la IA:** Propuso que el catálogo de ejercicios se descargue de un JSON publicado en el repositorio y se guarde en caché, agregó `NetworkService` con Capacitor Network, el aviso de "Sin conexión", la recuperación de errores al guardar y un manejador global de errores. Probó la app sin conexión, con el servidor respondiendo error 500 y con el almacenamiento fallando.
+
+| Propuesta o código | Decisión | Motivo |
+| --- | --- | --- |
+| Catálogo de ejercicios remoto (JSON en GitHub) con caché | **Aceptado** | Sin algo que venga de internet, la parte offline no tendría nada que demostrar. |
+| Mostrar primero la caché y actualizar en segundo plano | **Aceptado** | La app abre al instante aunque la red esté lenta. |
+| Límite de 6 segundos para la descarga | **Aceptado** | Con una conexión mala la app no se queda esperando. |
+| Revertir el cambio en pantalla si falla el guardado | **Aceptado** | Lo que se ve siempre coincide con lo guardado. |
+| `GlobalErrorHandler` | **Aceptado** | Ningún error deja la app sin respuesta ni sin mensaje. |
+| Aviso de "Sin conexión" abajo, sobre la barra de pestañas | **Modificado** | Tapaba el botón "Crear rutina"; se movió arriba con `pointer-events: none` (problema 5 de la bitácora). |
+| Selector de ejercicios con el botón "Cancel" | **Modificado** | Se agregó `cancelText="Cancelar"`. |

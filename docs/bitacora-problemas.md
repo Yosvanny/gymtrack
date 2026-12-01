@@ -1,0 +1,59 @@
+# Bitácora de problemas
+
+Problemas reales encontrados durante el desarrollo de GymTrack y cómo se solucionaron.
+
+| # | Fecha | Problema | Solución | ¿Con IA? |
+| --- | --- | --- | --- | --- |
+| 1 | 1 dic 2026 | La plantilla de `ionic start` no se descargó | Crear el proyecto con Angular CLI y agregar Ionic | Sí |
+| 2 | 1 dic 2026 | Error de compilación en los imports de Ionic 9 | Importar desde `@ionic/angular` | Sí |
+| 3 | 1 dic 2026 | `git push` respondía "Repository not found" | Crear el repo y corregir el remoto con `set-url` | Sí |
+| 4 | 1 dic 2026 | Error 504 "Outdated Optimize Dep" al agregar el idioma español | Recargar la página después de que Vite reoptimizó | Sí |
+| 5 | 1 dic 2026 | El aviso "Sin conexión" tapaba el botón "Crear rutina" | Mover el aviso arriba y hacerlo transparente a los toques | Sí |
+
+---
+
+## 1. La plantilla de `ionic start` no se descargó
+
+**Síntoma:** al crear el proyecto con `ionic start gymtrack tabs --type=angular`, la descarga de la plantilla terminó con `TAR_BAD_ARCHIVE` y no se creó nada.
+
+**Causa:** el archivo de la plantilla llegó incompleto o bloqueado por la red.
+
+**Solución:** se creó el proyecto con Angular CLI (`ng new`), se instaló `@ionic/angular` y se configuró a mano lo que trae la plantilla: `provideIonicAngular`, `IonicRouteStrategy`, los estilos de Ionic en `global.scss`, `ionic.config.json` y `capacitor.config.ts`. El proyecto de Angular se renombró a `app` para que `ionic serve` funcione.
+
+## 2. Error de compilación en los imports de Ionic 9
+
+**Síntoma:** `TS2307: Cannot find module '@ionic/angular/standalone'` y `NG1010: 'imports' must be an array of components`.
+
+**Causa:** en Ionic 7 y 8 los componentes standalone se importaban desde `@ionic/angular/standalone`. En Ionic 9 esa ruta ya no existe: los componentes standalone son la exportación principal.
+
+**Solución:** cambiar todos los imports a `@ionic/angular`. Se confirmó revisando el campo `exports` del `package.json` del paquete.
+
+## 3. `git push` respondía "Repository not found"
+
+**Síntoma:**
+
+```
+remote: Repository not found.
+fatal: repository 'https://github.com/yosvanny/gymtrack.git/' not found
+error: remote origin already exists.
+```
+
+**Causa:** el repositorio todavía no existía en GitHub; `git push` no lo crea. Además, `origin` ya estaba configurado, por eso no se podía volver a agregar.
+
+**Solución:** crear el repositorio en GitHub y corregir la URL con `git remote set-url origin https://github.com/Yosvanny/gymtrack.git`.
+
+## 4. Error 504 "Outdated Optimize Dep"
+
+**Síntoma:** después de registrar el idioma `es-MX`, el navegador mostró `504 (Outdated Optimize Dep)` y `Failed to fetch dynamically imported module`.
+
+**Causa:** Vite (el servidor de desarrollo de Angular) detectó un import nuevo (`@angular/common/locales/es-MX`) y volvió a optimizar las dependencias mientras la página seguía usando las anteriores.
+
+**Solución:** esperar a que termine la optimización y recargar la página. No requirió cambios en el código; si se repite, borrar la carpeta `.angular/cache`.
+
+## 5. El aviso "Sin conexión" tapaba el botón "Crear rutina"
+
+**Síntoma:** en la prueba sin conexión no se podía presionar "Crear rutina". La prueba automatizada reportó que el aviso interceptaba los toques.
+
+**Causa:** el aviso estaba fijo en la parte de abajo, justo encima de la barra de pestañas, que es donde están los botones principales de cada pantalla.
+
+**Solución:** moverlo a la parte de arriba, debajo de la barra de título, y agregar `pointer-events: none` para que nunca bloquee lo que haya debajo.

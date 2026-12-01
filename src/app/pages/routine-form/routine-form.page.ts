@@ -43,7 +43,7 @@ export class RoutineFormPage {
 
   readonly muscleGroups = MUSCLE_GROUPS;
   readonly levels = LEVELS;
-  readonly exercises = inject(ExerciseService).getAll();
+  readonly exercises = inject(ExerciseService).exercises;
 
   /** null = crear; número = editar esa rutina. */
   readonly editId: number | null;
@@ -125,7 +125,7 @@ export class RoutineFormPage {
 
   private exerciseGroup(e?: RoutineExercise) {
     return this.fb.nonNullable.group({
-      exerciseId: [e?.exerciseId ?? this.exercises[0].id, Validators.required],
+      exerciseId: [e?.exerciseId ?? this.exercises()[0].id, Validators.required],
       sets: [e?.sets ?? 3, [Validators.required, Validators.min(1)]],
       repetitions: [e?.repetitions ?? 10, [Validators.required, Validators.min(1)]],
       weight: [e?.weight ?? 0, [Validators.required, Validators.min(0)]],

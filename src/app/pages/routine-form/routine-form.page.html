@@ -25,12 +25,12 @@
         [autoGrow]="true"
       />
       <div class="row">
-        <ion-select formControlName="muscleGroup" label="Grupo muscular" labelPlacement="stacked" interface="action-sheet">
+        <ion-select formControlName="muscleGroup" label="Grupo muscular" labelPlacement="stacked" interface="action-sheet" cancelText="Cancelar">
           @for (group of muscleGroups; track group) {
             <ion-select-option [value]="group">{{ group }}</ion-select-option>
           }
         </ion-select>
-        <ion-select formControlName="level" label="Nivel" labelPlacement="stacked" interface="action-sheet">
+        <ion-select formControlName="level" label="Nivel" labelPlacement="stacked" interface="action-sheet" cancelText="Cancelar">
           @for (level of levels; track level) {
             <ion-select-option [value]="level">{{ level }}</ion-select-option>
           }
@@ -58,8 +58,8 @@
         <div class="gt-card exercise" [formGroupName]="i">
           <div class="exercise-head">
             <span class="number">{{ i + 1 }}</span>
-            <ion-select formControlName="exerciseId" aria-label="Ejercicio" interface="action-sheet" class="exercise-select">
-              @for (ex of exercises; track ex.id) {
+            <ion-select formControlName="exerciseId" aria-label="Ejercicio" interface="action-sheet" cancelText="Cancelar" class="exercise-select">
+              @for (ex of exercises(); track ex.id) {
                 <ion-select-option [value]="ex.id">{{ ex.name }}</ion-select-option>
               }
             </ion-select>

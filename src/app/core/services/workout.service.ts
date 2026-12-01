@@ -39,8 +39,14 @@ export class WorkoutService {
       durationMin: Math.max(1, durationMin),
       completed: true,
     };
-    this._sessions.update((list) => [...list, session]);
-    await this.save();
+    const previous = this._sessions();
+    this._sessions.set([...previous, session]);
+    try {
+      await this.save();
+    } catch {
+      this._sessions.set(previous);
+      throw new Error('No se pudo guardar el entrenamiento en el dispositivo.');
+    }
     return session;
   }
 

@@ -89,3 +89,27 @@
   padding: 12px 14px;
   p { margin: 2px 0 0; font-size: 0.8rem; text-transform: capitalize; }
 }
+
+.catalog {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 12px 8px 12px 14px;
+
+  > ion-icon { font-size: 1.5rem; color: var(--ion-color-primary); flex-shrink: 0; }
+  > ion-icon.warn { color: #ffc46b; }
+  ion-button { margin: 0; }
+  ion-spinner { width: 18px; height: 18px; }
+}
+
+.catalog-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  strong { font-size: 0.9rem; }
+  span { font-size: 0.75rem; }
+  .error { color: #ffc46b; }
+}

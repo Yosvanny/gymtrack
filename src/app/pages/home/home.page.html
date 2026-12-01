@@ -36,6 +36,28 @@
     </div>
   </div>
 
+  <!-- Estado del catálogo de ejercicios -->
+  <div class="gt-card catalog">
+    <ion-icon [name]="catalog.lastError() ? 'cloud-offline-outline' : 'cloud-done-outline'" [class.warn]="catalog.lastError()" />
+    <div class="catalog-info">
+      <strong>Catálogo: {{ catalog.exercises().length }} ejercicios</strong>
+      <span class="muted">
+        Origen: {{ catalog.source() }}
+        @if (catalog.updatedAt(); as date) { · {{ date | date: 'd MMM, HH:mm' }} }
+      </span>
+      @if (catalog.lastError(); as error) {
+        <span class="error">{{ error }}</span>
+      }
+    </div>
+    <ion-button fill="clear" size="small" (click)="updateCatalog()" [disabled]="catalog.loading() || !network.online()" aria-label="Actualizar catálogo">
+      @if (catalog.loading()) {
+        <ion-spinner name="crescent" />
+      } @else {
+        <ion-icon slot="icon-only" name="refresh" />
+      }
+    </ion-button>
+  </div>
+
   <!-- Acceso rápido a rutinas -->
   <h3 class="section-title">Acceso rápido</h3>
   <div class="quick">

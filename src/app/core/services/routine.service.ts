@@ -42,8 +42,7 @@ export class RoutineService {
   async create(data: RoutineData): Promise<Routine> {
     this.validate(data);
     const routine: Routine = { ...structuredClone(data), id: this.nextId() };
-    this._routines.update((list) => [...list, routine]);
-    await this.save();
+    await this.commit([...this._routines(), routine]);
     return routine;
   }
 
@@ -54,8 +53,7 @@ export class RoutineService {
       throw new Error('La rutina que intentas editar ya no existe.');
     }
     const updated: Routine = { ...structuredClone(data), id };
-    this._routines.update((list) => list.map((r) => (r.id === id ? updated : r)));
-    await this.save();
+    await this.commit(this._routines().map((r) => (r.id === id ? updated : r)));
     return updated;
   }
 
@@ -64,8 +62,22 @@ export class RoutineService {
     if (!this.getById(id)) {
       throw new Error('La rutina que intentas eliminar ya no existe.');
     }
-    this._routines.update((list) => list.filter((r) => r.id !== id));
-    await this.save();
+    await this.commit(this._routines().filter((r) => r.id !== id));
+  }
+
+  /**
+   * Aplica el cambio en pantalla y lo guarda. Si el guardado falla,
+   * regresa la lista a como estaba para que lo que se ve coincida con lo guardado.
+   */
+  private async commit(next: Routine[]): Promise<void> {
+    const previous = this._routines();
+    this._routines.set(next);
+    try {
+      await this.save();
+    } catch {
+      this._routines.set(previous);
+      throw new Error('No se pudo guardar el cambio en el dispositivo. Intenta de nuevo.');
+    }
   }
 
   private async save(): Promise<void> {
