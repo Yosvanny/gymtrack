@@ -1,6 +1,8 @@
 # GymTrack
 
-Aplicación móvil para consultar rutinas de gimnasio, ver sus ejercicios y llevar el registro de los entrenamientos realizados.
+**Versión 1.0.0**
+
+Aplicación móvil para consultar rutinas de gimnasio, ver sus ejercicios y llevar el registro de los entrenamientos realizados. Funciona sin conexión.
 
 ## Objetivo
 
@@ -16,9 +18,19 @@ Desarrollar una aplicación móvil que permita a los usuarios consultar rutinas 
 - Capacitor Network (detección de conexión)
 - Git
 
+## Funcionalidades de la versión 1.0
+
+- Navegación con pestañas entre Inicio y Mis rutinas
+- Crear, consultar, editar y eliminar rutinas (con validaciones)
+- Registrar entrenamientos con cronómetro y series por marcar
+- Persistencia local: los datos se conservan al cerrar la app
+- Catálogo de ejercicios descargado de internet y guardado en caché
+- Operación sin conexión con aviso al usuario y actualización al reconectar
+- Manejo de errores con mensajes y recuperación ante fallos al guardar
+
 ## Cómo ejecutarlo
 
-Requisitos: Node.js 22.22 o superior.
+Requisitos: Node.js 24 o superior (Angular funciona desde 22.22, pero la herramienta de Capacitor 9 pide 24).
 
 ```bash
 npm install
@@ -27,6 +39,20 @@ ionic serve
 ```
 
 También funciona con `npm start` (abre en `http://localhost:4200`). Para verlo como teléfono, abre DevTools en el navegador y activa la vista móvil (Ctrl+Shift+M).
+
+## Generar el APK (Android)
+
+Requisitos: Android Studio con el SDK de Android 37 (Android Studio lo instala si falta) y Node.js 24.
+
+```bash
+npm install
+npm run build:android      # compila la app y la copia al proyecto Android
+npx cap open android       # abre el proyecto en Android Studio
+```
+
+En Android Studio: **Build → Generate App Bundles or APKs → Generate APKs**. El archivo queda en `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+Para probar en un teléfono conectado por USB (con depuración USB activada): `npx cap run android`.
 
 ## Vistas
 
@@ -170,9 +196,11 @@ Los problemas encontrados durante el desarrollo están en [docs/bitacora-problem
 | --- | --- | --- |
 | ![Inicio](docs/evidencias/01-inicio.png) | ![Rutinas](docs/evidencias/02-rutinas.png) | ![Detalle](docs/evidencias/03-detalle-rutina.png) |
 
-## Uso de IA
+## Uso de IA y bitácoras
 
-Los prompts utilizados y qué código generado por IA se aceptó, modificó o descartó están en [docs/ia-log.md](docs/ia-log.md).
+- [docs/ia-log.md](docs/ia-log.md): prompts utilizados en cada sección y qué código generado por IA se aceptó, modificó o descartó.
+- [docs/bitacora-problemas.md](docs/bitacora-problemas.md): problemas encontrados durante el desarrollo y cómo se resolvieron.
+- [CHANGELOG.md](CHANGELOG.md): cambios de cada versión.
 
 ## Avance por secciones
 
@@ -180,7 +208,7 @@ Los prompts utilizados y qué código generado por IA se aceptó, modificó o de
 - [x] Sección 2: servicios con operaciones CRUD
 - [x] Sección 3: persistencia local
 - [x] Sección 4: operación offline y manejo de errores
-- [ ] Versión 1.0: APK, video y bitácora final
+- [x] Versión 1.0: APK, video y bitácora final
 
 ## Autor
 

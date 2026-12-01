@@ -150,3 +150,26 @@ El modelo de datos se revisó con IA desde la sección 1 (prompt 1). Esa revisi�
 | `GlobalErrorHandler` | **Aceptado** | Ningún error deja la app sin respuesta ni sin mensaje. |
 | Aviso de "Sin conexión" abajo, sobre la barra de pestañas | **Modificado** | Tapaba el botón "Crear rutina"; se movió arriba con `pointer-events: none` (problema 5 de la bitácora). |
 | Selector de ejercicios con el botón "Cancel" | **Modificado** | Se agregó `cancelText="Cancelar"`. |
+
+---
+
+## Sección 6: Versión 1.0
+
+### Prompt 1: Preparación de la versión 1.0
+
+**Fecha:** 1 de diciembre de 2026
+
+**Prompt:**
+
+> Ahora la sección que sigue, la 6.
+
+(Requisitos de la sección: proyecto Ionic funcional, navegación, modelo de datos, CRUD, persistencia, manejo de errores, operación offline básica, repositorio Git, APK o ejecución demostrable, video de máximo 5 minutos, README.md y bitácora de desarrollo asistido por IA.)
+
+**Respuesta de la IA:** Agregó la plataforma Android con Capacitor, subió la versión a 1.0.0, actualizó el README con los pasos para generar el APK y escribió el CHANGELOG.
+
+| Propuesta o código | Decisión | Motivo |
+| --- | --- | --- |
+| Agregar la plataforma Android con `cap add android` | **Aceptado** | Es lo que permite generar el APK. |
+| Generar el APK en la nube | **Descartado** | El entorno de la IA no tiene acceso a las descargas del SDK de Android ni de Gradle; el APK se genera con Android Studio en la computadora del alumno. |
+| Requisito de Node 22.22 en el README | **Modificado** | Al agregar Android se encontró que la CLI de Capacitor 9 exige Node 24; se actualizó el requisito. |
+| Script `npm run build:android` | **Aceptado** | Junta en un comando la compilación y la sincronización con Android. |

@@ -9,6 +9,8 @@ Problemas reales encontrados durante el desarrollo de GymTrack y cómo se soluci
 | 3 | 1 dic 2026 | `git push` respondía "Repository not found" | Crear el repo y corregir el remoto con `set-url` | Sí |
 | 4 | 1 dic 2026 | Error 504 "Outdated Optimize Dep" al agregar el idioma español | Recargar la página después de que Vite reoptimizó | Sí |
 | 5 | 1 dic 2026 | El aviso "Sin conexión" tapaba el botón "Crear rutina" | Mover el aviso arriba y hacerlo transparente a los toques | Sí |
+| 6 | 1 dic 2026 | `cap add android` falló: "The Capacitor CLI requires NodeJS >=24.0.0" | Usar Node 24 para los comandos de Capacitor | Sí |
+| 7 | 1 dic 2026 | El zip de la sección 3 se descomprimió en una subcarpeta y se subió duplicado al repo | Borrar la subcarpeta con `git rm -r` | Sí |
 
 ---
 
@@ -57,3 +59,19 @@ error: remote origin already exists.
 **Causa:** el aviso estaba fijo en la parte de abajo, justo encima de la barra de pestañas, que es donde están los botones principales de cada pantalla.
 
 **Solución:** moverlo a la parte de arriba, debajo de la barra de título, y agregar `pointer-events: none` para que nunca bloquee lo que haya debajo.
+
+## 6. La CLI de Capacitor pedía Node 24
+
+**Síntoma:** al ejecutar `npx cap add android` apareció `[fatal] The Capacitor CLI requires NodeJS >=24.0.0`.
+
+**Causa:** Capacitor 9 exige Node 24, aunque Angular 22 funciona desde Node 22.22, por eso el proyecto había corrido sin problema hasta ese momento.
+
+**Solución:** ejecutar los comandos de Capacitor con Node 24 y actualizar el requisito en el README.
+
+## 7. Carpeta duplicada en el repositorio
+
+**Síntoma:** el repositorio tenía una carpeta `gymtrack-seccion3/` con copias de archivos de la sección 3.
+
+**Causa:** el zip con los cambios de la sección 3 se descomprimió dentro de una carpeta nueva en lugar de encima del proyecto. Los archivos correctos sí se habían actualizado en `src/`, así que la carpeta solo era una copia.
+
+**Solución:** `git rm -r gymtrack-seccion3` y un commit. Al descomprimir cambios, extraer directamente en la raíz del proyecto.
