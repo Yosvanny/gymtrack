@@ -1,5 +1,13 @@
 # Cambios
 
+## Unidad II · 3: sincronización local-remota
+
+- `OutboxService`: cola de cambios pendientes guardada en el teléfono, con unión de cambios de la misma rutina.
+- `SyncService`: envía la cola (POST, PUT, PATCH, DELETE), cambia ids temporales por los del servidor y descarga los datos (GET).
+- Los cambios se aplican primero en el teléfono, con o sin conexión.
+- `SyncStatusComponent` en Inicio y Mis rutinas; etiqueta "Pendiente" en rutinas y entrenamientos.
+- Reintento al reconectar, al deslizar, al tocar el indicador y cada 30 s.
+
 ## Unidad II · 2: consumo de la API REST
 
 - API REST en `server/` (Express + SQLite) con todos los endpoints de `docs/api.md`.

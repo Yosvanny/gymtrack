@@ -16,7 +16,8 @@ import {
 import { ExerciseService } from '../../core/services/exercise.service';
 import { RoutineService } from '../../core/services/routine.service';
 import { WorkoutService } from '../../core/services/workout.service';
-import { UiFeedbackService } from '../../core/ui-feedback.service';
+import { SyncService } from '../../core/sync/sync.service';
+import { PENDING_MESSAGE, UiFeedbackService } from '../../core/ui-feedback.service';
 
 /** Entrenamiento en curso: cronómetro, series por marcar y registro al terminar. */
 @Component({
@@ -32,6 +33,7 @@ export class WorkoutPage implements OnDestroy {
   private alertController = inject(AlertController);
   private navController = inject(NavController);
   private ui = inject(UiFeedbackService);
+  private sync = inject(SyncService);
 
   private readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
   readonly routine = this.routineService.getById(this.id);
@@ -91,12 +93,12 @@ export class WorkoutPage implements OnDestroy {
   // POST /api/sessions
   private async save(): Promise<void> {
     const minutes = Math.round(this.secondsSinceStart() / 60);
-    const saved = await this.ui.run(
-      'Guardando entrenamiento…',
-      () => this.workoutService.add(this.id, minutes),
-      'Entrenamiento guardado.',
+    const result = await this.ui.run('Guardando entrenamiento…', () =>
+      this.sync.save(() => this.workoutService.add(this.id, minutes)),
     );
-    if (saved) this.navController.navigateRoot('/tabs/home');
+    if (!result) return;
+    await this.ui.toast(result.synced ? 'Entrenamiento guardado.' : PENDING_MESSAGE, result.synced ? undefined : 'warning');
+    this.navController.navigateRoot('/tabs/home');
   }
 
   private secondsSinceStart(): number {

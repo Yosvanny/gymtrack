@@ -1,16 +1,16 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { GymApiService } from '../api/gym-api.service';
 import { MOCK_USER } from '../data/mock-data';
 import { User, WorkoutSession } from '../models';
+import { OutboxService } from '../sync/outbox.service';
 import { StorageService } from './storage.service';
 
 const CACHE_KEY = 'gymtrack.sessions';
 
-/** Entrenamientos registrados: se consultan y se crean en la API, con copia local. */
+/** Entrenamientos guardados en el teléfono; SyncService los envía y los descarga del servidor. */
 @Injectable({ providedIn: 'root' })
 export class WorkoutService {
-  private api = inject(GymApiService);
   private storage = inject(StorageService);
+  private outbox = inject(OutboxService);
   private readonly _sessions = signal<WorkoutSession[]>([]);
 
   /** Entrenamientos ordenados del más reciente al más antiguo. */
@@ -27,35 +27,32 @@ export class WorkoutService {
     return MOCK_USER;
   }
 
-  // GET /api/sessions
-  async refresh(): Promise<boolean> {
-    try {
-      this._sessions.set(await this.api.getSessions());
-      await this.saveCache();
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  // POST /api/sessions
   async add(routineId: number, durationMin: number): Promise<WorkoutSession> {
-    const created = await this.api.createSession({
-      routineId,
-      date: new Date().toISOString(),
-      durationMin: Math.max(1, durationMin),
-      completed: true,
-    });
-    this._sessions.update((list) => [...list, created]);
-    await this.saveCache();
-    return created;
+    const data = { routineId, date: new Date().toISOString(), durationMin: Math.max(1, durationMin), completed: true };
+    const session: WorkoutSession = { ...data, id: -Date.now() };
+    await this.setAll([...this._sessions(), session]);
+    await this.outbox.add({ kind: 'session.create', id: session.id, data });
+    return session;
   }
 
-  private async saveCache(): Promise<void> {
-    try {
-      await this.storage.set(CACHE_KEY, this._sessions());
-    } catch (error) {
-      console.warn('No se pudo actualizar la caché de entrenamientos', error);
-    }
+  // ---------- Respuestas del servidor (las llama SyncService) ----------
+
+  async confirmCreated(tempId: number, created: WorkoutSession): Promise<void> {
+    await this.setAll(this._sessions().map((s) => (s.id === tempId ? created : s)));
+  }
+
+  /** La rutina creada sin conexión ya tiene id real: se actualiza en sus entrenamientos. */
+  async replaceRoutineId(tempId: number, realId: number): Promise<void> {
+    await this.setAll(this._sessions().map((s) => (s.routineId === tempId ? { ...s, routineId: realId } : s)));
+  }
+
+  async mergeFromServer(server: WorkoutSession[]): Promise<void> {
+    const createdOffline = this._sessions().filter((s) => s.id < 0);
+    await this.setAll([...server, ...createdOffline]);
+  }
+
+  private async setAll(list: WorkoutSession[]): Promise<void> {
+    this._sessions.set(list);
+    await this.storage.set(CACHE_KEY, list);
   }
 }

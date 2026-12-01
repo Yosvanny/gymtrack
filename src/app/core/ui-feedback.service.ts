@@ -1,6 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { LoadingController, ToastController } from '@ionic/angular';
 
+/** Mensaje cuando un cambio se guardó en el teléfono pero todavía no llega al servidor. */
+export const PENDING_MESSAGE = 'Guardado en el teléfono. Se enviará al servidor cuando haya conexión.';
+
 /**
  * Muestra un "Cargando..." mientras se hace una petición y un mensaje con el resultado.
  * Si la petición falla, muestra el mensaje del error y devuelve undefined.

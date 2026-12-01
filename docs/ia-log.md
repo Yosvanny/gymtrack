@@ -245,3 +245,28 @@ El modelo de datos se revisó con IA desde la sección 1 (prompt 1). Esa revisi�
 | Variable `DELAY_MS` en el servidor | **Aceptado** | Permite ver las pantallas de carga en capturas y en el video. |
 | `androidScheme: 'http'` y `cleartext: true` en Capacitor | **Aceptado** | Android bloquea peticiones `http://` desde una app servida por `https://`; solo para desarrollo. |
 | Catálogo de ejercicios desde GitHub (sección 4) | **Modificado** | Ahora se pide a `GET /api/exercises`; se conserva la misma caché. |
+
+## Subsección 3: Sincronización local-remota
+
+### Prompt 1: Sincronización
+
+**Fecha:** 1 de diciembre de 2026
+
+**Prompt:**
+
+> 3.- Sincronización local-remota. Integrar los conocimientos de las unidades I y II para mantener información local y remota. Entregarán: Persistencia local. Consulta remota. Sincronización de información. Manejo de pérdida de Internet. Recuperación de conexión. Identificación visual de estado offline/online. Diagrama del proceso de sincronización.
+>
+> Ahora lo que sigue, que es la parte 3.
+
+**Respuesta de la IA:** Propuso un modelo "primero local" con cola de pendientes (outbox), implementó `OutboxService` y `SyncService`, el indicador de estado y la etiqueta "Pendiente", y lo probó sin conexión, al reconectar y con el servidor caído, revisando la base de datos del servidor después de cada caso.
+
+| Propuesta o código | Decisión | Motivo |
+| --- | --- | --- |
+| Aplicar cada cambio primero en el teléfono y después enviarlo (outbox) | **Aceptado** | La app funciona igual con o sin conexión. |
+| Juntar en la cola los cambios de la misma rutina | **Aceptado** | Crear y renombrar sin conexión llega como un solo POST; crear y eliminar sin conexión no llega al servidor. |
+| Ids temporales negativos que se cambian por el id del servidor | **Aceptado** | Permite abrir y editar una rutina creada sin conexión. |
+| Descarga completa (GET) en lugar de `?updatedSince=` | **Modificado** | `updatedSince` no informa rutinas eliminadas en el servidor; con pocos datos, la descarga completa es más simple y correcta. El filtro sigue disponible en la API. |
+| Política "el último cambio gana" ante conflictos | **Aceptado** | Hay un solo usuario; no se justifica resolver conflictos por campo. |
+| Descartar cambios que el servidor rechaza (400/404) | **Aceptado** | Un cambio inválido no debe bloquear el resto de la cola. |
+| Reintento automático cada 30 s si quedan pendientes | **Aceptado** | Cubre el caso de "hay internet pero el servidor está caído", que no dispara el evento de reconexión. |
+| `refresh()` en `RoutineService` y `WorkoutService` (subsección 2) | **Descartado** | La descarga ahora la hace `SyncService` para respetar los pendientes. |

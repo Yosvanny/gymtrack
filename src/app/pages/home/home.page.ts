@@ -9,10 +9,11 @@ import { NetworkService } from '../../core/services/network.service';
 import { RoutineService } from '../../core/services/routine.service';
 import { WorkoutService } from '../../core/services/workout.service';
 import { IntroVideoComponent } from '../../shared/components/intro-video.component';
+import { SyncStatusComponent } from '../../shared/components/sync-status.component';
 
 @Component({
   selector: 'app-home',
-  imports: [IonContent, IonButton, IonIcon, IonSpinner, RouterLink, DatePipe, IntroVideoComponent],
+  imports: [IonContent, IonButton, IonIcon, IonSpinner, RouterLink, DatePipe, IntroVideoComponent, SyncStatusComponent],
   templateUrl: './home.page.html',
   styleUrl: './home.page.scss',
 })

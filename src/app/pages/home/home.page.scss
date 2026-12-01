@@ -1,7 +1,7 @@
 .greeting {
   margin: 12px 4px 20px;
   p { margin: 0; }
-  h1 { margin: 4px 0 0; font-size: 1.8rem; font-weight: 800; }
+  h1 { margin: 4px 0 10px; font-size: 1.8rem; font-weight: 800; }
 }
 
 .today {
@@ -113,3 +113,5 @@
   span { font-size: 0.75rem; }
   .error { color: #ffc46b; }
 }
+
+.chip.pending { background: #3a2a12; color: #ffc46b; }

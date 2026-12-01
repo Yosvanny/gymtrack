@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { chevronForward, timeOutline, listOutline } from 'ionicons/icons';
+import { chevronForward, cloudUploadOutline, timeOutline, listOutline } from 'ionicons/icons';
 import { Routine } from '../../core/models';
 
 /** Tarjeta reutilizable para mostrar el resumen de una rutina. */
@@ -14,6 +14,9 @@ import { Routine } from '../../core/models';
       <div class="info">
         <h3>{{ routine().name }}</h3>
         <span class="chip">{{ routine().muscleGroup }}</span>
+        @if (pending()) {
+          <span class="chip pending"><ion-icon name="cloud-upload-outline" /> Pendiente</span>
+        }
         <div class="meta">
           <span><ion-icon name="list-outline" /> {{ routine().exercises.length }} ejercicios</span>
           <span><ion-icon name="time-outline" /> {{ routine().durationMin }} min</span>
@@ -48,12 +51,15 @@ import { Routine } from '../../core/models';
     .meta { display: flex; gap: 14px; margin-top: 8px; font-size: 0.8rem; color: var(--gt-muted); }
     .meta span { display: inline-flex; align-items: center; gap: 4px; }
     .arrow { color: var(--gt-muted); }
+    .pending { margin-left: 6px; background: #3a2a12; color: #ffc46b; display: inline-flex; align-items: center; gap: 4px; }
   `,
 })
 export class RoutineCardComponent {
   routine = input.required<Routine>();
+  /** true si tiene cambios que aún no llegan al servidor. */
+  pending = input(false);
 
   constructor() {
-    addIcons({ chevronForward, timeOutline, listOutline });
+    addIcons({ chevronForward, timeOutline, listOutline, cloudUploadOutline });
   }
 }

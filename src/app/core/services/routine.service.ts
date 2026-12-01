@@ -1,35 +1,25 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { ApiError } from '../api/api-error';
-import { GymApiService } from '../api/gym-api.service';
 import { Routine, RoutineData } from '../models';
+import { OutboxService } from '../sync/outbox.service';
 import { StorageService } from './storage.service';
 
 const CACHE_KEY = 'gymtrack.routines';
 
 /**
- * Rutinas: la API es la fuente de verdad y el teléfono guarda una copia (caché)
- * para mostrar algo al instante y cuando no hay conexión.
- *   GET    → refresh()
- *   POST   → create()
- *   PUT    → update()
- *   PATCH  → rename()
- *   DELETE → delete()
+ * Rutinas guardadas en el teléfono (persistencia local).
+ * Cada cambio se aplica aquí al instante y se agrega a la cola de pendientes;
+ * SyncService se encarga de enviarlo a la API y de traer los datos del servidor.
  */
 @Injectable({ providedIn: 'root' })
 export class RoutineService {
-  private api = inject(GymApiService);
   private storage = inject(StorageService);
+  private outbox = inject(OutboxService);
   private readonly _routines = signal<Routine[]>([]);
+  /** id temporal (negativo) → id asignado por el servidor. */
+  private readonly realIds = new Map<number, number>();
 
   readonly routines = this._routines.asReadonly();
-  /** true mientras se consulta la API. */
-  readonly loading = signal(false);
-  /** Fecha de la última consulta correcta a la API. */
-  readonly lastSync = signal<string | null>(null);
-  /** Mensaje del último error al consultar la API (null si todo bien). */
-  readonly lastError = signal<string | null>(null);
 
-  /** Muestra lo guardado en el teléfono mientras llega la respuesta de la API. */
   async loadCache(): Promise<void> {
     const cached = await this.storage.get<Routine[]>(CACHE_KEY);
     if (cached) this._routines.set(cached);
@@ -39,80 +29,82 @@ export class RoutineService {
     return this._routines();
   }
 
+  /** Acepta también el id temporal de una rutina creada sin conexión que ya se sincronizó. */
   getById(id: number): Routine | undefined {
-    return this._routines().find((r) => r.id === id);
+    const realId = this.realIds.get(id) ?? id;
+    return this._routines().find((r) => r.id === realId);
   }
 
-  // GET /api/routines
-  async refresh(): Promise<boolean> {
-    this.loading.set(true);
-    try {
-      this._routines.set(await this.api.getRoutines());
-      this.lastSync.set(new Date().toISOString());
-      this.lastError.set(null);
-      await this.saveCache();
-      return true;
-    } catch (error) {
-      this.lastError.set((error as Error).message);
-      return false;
-    } finally {
-      this.loading.set(false);
-    }
-  }
+  // ---------- Cambios locales (se envían después con SyncService) ----------
 
-  // POST /api/routines
   async create(data: RoutineData): Promise<Routine> {
     this.validate(data);
-    const created = await this.api.createRoutine(data);
-    this._routines.update((list) => [...list, created]);
-    await this.saveCache();
-    return created;
+    const routine: Routine = { ...structuredClone(data), id: -Date.now() }; // id temporal hasta que responda la API
+    await this.setAll([...this._routines(), routine]);
+    await this.outbox.add({ kind: 'routine.create', id: routine.id, data: structuredClone(data) });
+    return routine;
   }
 
-  // PUT /api/routines/:id
   async update(id: number, data: RoutineData): Promise<Routine> {
     this.validate(data);
-    const updated = await this.api.replaceRoutine(id, data);
-    this.replaceLocal(updated);
-    await this.saveCache();
-    return updated;
+    const routine: Routine = { ...structuredClone(data), id };
+    await this.setAll(this._routines().map((r) => (r.id === id ? routine : r)));
+    await this.outbox.add({ kind: 'routine.update', id, data: structuredClone(data) });
+    return routine;
   }
 
-  // PATCH /api/routines/:id
   async rename(id: number, name: string): Promise<Routine> {
+    const current = this.getById(id);
+    if (!current) throw new Error('La rutina ya no existe.');
     if (!name.trim()) throw new Error('La rutina necesita un nombre.');
-    const updated = await this.api.patchRoutine(id, { name: name.trim() });
-    this.replaceLocal(updated);
-    await this.saveCache();
-    return updated;
+    const routine = { ...current, name: name.trim() };
+    await this.setAll(this._routines().map((r) => (r.id === current.id ? routine : r)));
+    await this.outbox.add({ kind: 'routine.patch', id: current.id, changes: { name: routine.name } });
+    return routine;
   }
 
-  // DELETE /api/routines/:id
   async delete(id: number): Promise<void> {
-    try {
-      await this.api.deleteRoutine(id);
-    } catch (error) {
-      // Si ya no existía en el servidor, el resultado es el mismo: se quita de la lista.
-      if (!(error instanceof ApiError && error.code === 'NOT_FOUND')) throw error;
-    }
-    this._routines.update((list) => list.filter((r) => r.id !== id));
-    await this.saveCache();
+    await this.setAll(this._routines().filter((r) => r.id !== id));
+    await this.outbox.add({ kind: 'routine.delete', id });
   }
 
-  private replaceLocal(routine: Routine): void {
-    this._routines.update((list) => list.map((r) => (r.id === routine.id ? routine : r)));
+  // ---------- Respuestas del servidor (las llama SyncService) ----------
+
+  /** La API creó la rutina: se cambia el id temporal por el real. */
+  async confirmCreated(tempId: number, created: Routine): Promise<void> {
+    this.realIds.set(tempId, created.id);
+    await this.setAll(this._routines().map((r) => (r.id === tempId ? created : r)));
   }
 
-  /** La copia local es solo caché: si no se puede guardar, la operación en el servidor ya fue correcta. */
-  private async saveCache(): Promise<void> {
-    try {
-      await this.storage.set(CACHE_KEY, this._routines());
-    } catch (error) {
-      console.warn('No se pudo actualizar la caché de rutinas', error);
-    }
+  async confirmUpdated(updated: Routine): Promise<void> {
+    await this.setAll(this._routines().map((r) => (r.id === updated.id ? updated : r)));
   }
 
-  /** Misma validación que el servidor, para avisar antes de enviar la petición. */
+  /** La API ya no tiene esa rutina (la borraron en otro lado): se quita también aquí. */
+  async removeLocal(id: number): Promise<void> {
+    await this.setAll(this._routines().filter((r) => r.id !== id));
+  }
+
+  /**
+   * Reemplaza la lista con la del servidor, pero respeta lo que sigue pendiente:
+   * rutinas creadas sin conexión, cambios sin enviar y eliminaciones sin enviar.
+   */
+  async mergeFromServer(server: Routine[]): Promise<void> {
+    const pendingDelete = this.outbox.idsPendingDelete();
+    const pendingUpdate = this.outbox.idsPendingUpdate();
+    const local = new Map(this._routines().map((r) => [r.id, r]));
+    const merged = server
+      .filter((r) => !pendingDelete.has(r.id))
+      .map((r) => (pendingUpdate.has(r.id) && local.has(r.id) ? local.get(r.id)! : r));
+    const createdOffline = this._routines().filter((r) => r.id < 0);
+    await this.setAll([...merged, ...createdOffline]);
+  }
+
+  private async setAll(list: Routine[]): Promise<void> {
+    this._routines.set(list);
+    await this.storage.set(CACHE_KEY, list);
+  }
+
   private validate(data: RoutineData): void {
     if (!data.name.trim()) throw new Error('La rutina necesita un nombre.');
     if (data.durationMin <= 0) throw new Error('La duración debe ser mayor a 0.');

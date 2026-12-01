@@ -18,7 +18,9 @@ import { createOutline, pencil, play, trashOutline } from 'ionicons/icons';
 import { Exercise } from '../../core/models';
 import { ExerciseService } from '../../core/services/exercise.service';
 import { RoutineService } from '../../core/services/routine.service';
-import { UiFeedbackService } from '../../core/ui-feedback.service';
+import { OutboxService } from '../../core/sync/outbox.service';
+import { SyncService } from '../../core/sync/sync.service';
+import { PENDING_MESSAGE, UiFeedbackService } from '../../core/ui-feedback.service';
 
 @Component({
   selector: 'app-routine-detail',
@@ -32,11 +34,17 @@ export class RoutineDetailPage {
   private alertController = inject(AlertController);
   private navController = inject(NavController);
   private ui = inject(UiFeedbackService);
+  private sync = inject(SyncService);
+  private outbox = inject(OutboxService);
 
   id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
 
   // computed: si la rutina se edita, el detalle se actualiza solo.
-  routine = computed(() => this.routineService.routines().find((r) => r.id === this.id));
+  routine = computed(() => this.routineService.getById(this.id));
+  pending = computed(() => {
+    const routine = this.routine();
+    return routine ? this.outbox.isRoutinePending(routine.id) : false;
+  });
   totalSets = computed(() => this.routine()?.exercises.reduce((sum, e) => sum + e.sets, 0) ?? 0);
 
   constructor() {
@@ -61,12 +69,11 @@ export class RoutineDetailPage {
 
   // DELETE /api/routines/:id
   private async delete(): Promise<void> {
-    const done = await this.ui.run(
-      'Eliminando rutina…',
-      () => this.routineService.delete(this.id).then(() => true),
-      'Rutina eliminada.',
-    );
-    if (done) this.navController.navigateBack('/tabs/routines');
+    const id = this.routine()?.id ?? this.id;
+    const result = await this.ui.run('Eliminando rutina…', () => this.sync.save(() => this.routineService.delete(id)));
+    if (!result) return;
+    await this.ui.toast(result.synced ? 'Rutina eliminada.' : PENDING_MESSAGE, result.synced ? undefined : 'warning');
+    this.navController.navigateBack('/tabs/routines');
   }
 
   // PATCH /api/routines/:id: cambia solo el nombre
@@ -79,7 +86,7 @@ export class RoutineDetailPage {
         {
           text: 'Guardar',
           handler: (values: { name: string }) => {
-            void this.ui.run('Guardando nombre…', () => this.routineService.rename(this.id, values.name), 'Nombre actualizado.');
+            void this.saveName(values.name);
           },
         },
       ],
@@ -87,8 +94,16 @@ export class RoutineDetailPage {
     await alert.present();
   }
 
-  startWorkout(): void {
-    this.navController.navigateForward(['/tabs/routines', this.id, 'workout']);
+  private async saveName(name: string): Promise<void> {
+    const result = await this.ui.run('Guardando nombre…', () =>
+      this.sync.save(() => this.routineService.rename(this.id, name)),
+    );
+    if (result) {
+      await this.ui.toast(result.synced ? 'Nombre actualizado.' : PENDING_MESSAGE, result.synced ? undefined : 'warning');
+    }
   }
 
+  startWorkout(): void {
+    this.navController.navigateForward(['/tabs/routines', this.routine()?.id ?? this.id, 'workout']);
+  }
 }

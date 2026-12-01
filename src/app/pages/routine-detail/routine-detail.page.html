@@ -6,7 +6,7 @@
     <ion-title>Detalle</ion-title>
     @if (routine()) {
       <ion-buttons slot="end">
-        <ion-button [routerLink]="['/tabs/routines', id, 'edit']" aria-label="Editar rutina">
+        <ion-button [routerLink]="['/tabs/routines', routine()?.id ?? id, 'edit']" aria-label="Editar rutina">
           <ion-icon slot="icon-only" name="create-outline" />
         </ion-button>
         <ion-button color="danger" (click)="confirmDelete()" aria-label="Eliminar rutina">
@@ -21,6 +21,9 @@
   @if (routine(); as r) {
     <h1 class="title" (click)="rename()">{{ r.name }} <ion-icon name="pencil" class="rename-icon" aria-label="Cambiar nombre" /></h1>
     <span class="chip">{{ r.muscleGroup }} · {{ r.level }}</span>
+    @if (pending()) {
+      <span class="chip pending">Pendiente de enviar al servidor</span>
+    }
     <p class="muted">{{ r.description }}</p>
 
     <div class="summary">

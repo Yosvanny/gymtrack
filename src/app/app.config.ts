@@ -16,6 +16,8 @@ import { GlobalErrorHandler } from './core/global-error-handler';
 import { ExerciseService } from './core/services/exercise.service';
 import { NetworkService } from './core/services/network.service';
 import { RoutineService } from './core/services/routine.service';
+import { OutboxService } from './core/sync/outbox.service';
+import { SyncService } from './core/sync/sync.service';
 import { WorkoutService } from './core/services/workout.service';
 
 registerLocaleData(localeEs);
@@ -32,14 +34,16 @@ export const appConfig: ApplicationConfig = {
     // Carga los datos guardados antes de mostrar la primera pantalla.
     provideAppInitializer(async () => {
       const network = inject(NetworkService);
+      const outbox = inject(OutboxService);
       const routines = inject(RoutineService);
       const workouts = inject(WorkoutService);
       const exercises = inject(ExerciseService);
+      const sync = inject(SyncService);
       await network.init();
-      // Primero lo guardado en el teléfono, para que la app abra al instante...
-      await Promise.all([routines.loadCache(), workouts.loadCache(), exercises.loadCache()]);
-      // ...y después se consulta la API en segundo plano.
-      void Promise.all([exercises.refresh(), routines.refresh(), workouts.refresh()]);
+      // 1. Persistencia local: la app abre al instante con lo guardado en el teléfono...
+      await Promise.all([outbox.load(), routines.loadCache(), workouts.loadCache(), exercises.loadCache()]);
+      // 2. ...y se sincroniza con el servidor en segundo plano.
+      void sync.sync();
     }),
   ],
 };

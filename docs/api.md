@@ -138,4 +138,4 @@ Si la app no recibe respuesta (sin internet o servidor apagado), el error se man
 
 - `routine_exercises` relaciona rutinas y ejercicios (muchos a muchos) y guarda la configuración de cada ejercicio dentro de la rutina.
 - Al eliminar una rutina se eliminan sus filas de `routine_exercises` (`ON DELETE CASCADE`).
-- `updated_at` permite a la app pedir solo lo que cambió desde la última sincronización (`?updatedSince=`).
+- `updated_at` permite pedir solo lo que cambió (`?updatedSince=`). La app usa la descarga completa porque ese filtro no informa eliminaciones; ver la sección Sincronización del README.

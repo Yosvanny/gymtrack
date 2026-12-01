@@ -5,6 +5,7 @@
   <header class="greeting">
     <p class="muted">Bienvenido de nuevo</p>
     <h1>Hola, {{ user.name }}</h1>
+    <app-sync-status />
   </header>
 
   <!-- Rutina del día -->
@@ -80,7 +81,7 @@
           <strong>{{ routineName(session.routineId) }}</strong>
           <p class="muted">{{ session.date | date: 'EEE d MMM, HH:mm' }}</p>
         </div>
-        <span class="chip">{{ session.durationMin }} min</span>
+        <span class="chip" [class.pending]="session.id < 0">{{ session.id < 0 ? 'Pendiente · ' : '' }}{{ session.durationMin }} min</span>
       </div>
     }
   </div>

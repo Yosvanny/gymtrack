@@ -23,7 +23,8 @@ import { addCircleOutline, closeCircle } from 'ionicons/icons';
 import { LEVELS, MUSCLE_GROUPS, RoutineData, RoutineExercise } from '../../core/models';
 import { ExerciseService } from '../../core/services/exercise.service';
 import { RoutineService } from '../../core/services/routine.service';
-import { UiFeedbackService } from '../../core/ui-feedback.service';
+import { SyncService } from '../../core/sync/sync.service';
+import { PENDING_MESSAGE, UiFeedbackService } from '../../core/ui-feedback.service';
 
 /** Una sola página para crear (/routines/new) y editar (/routines/:id/edit) rutinas. */
 @Component({
@@ -41,6 +42,7 @@ export class RoutineFormPage {
   private routineService = inject(RoutineService);
   private toastController = inject(ToastController);
   private ui = inject(UiFeedbackService);
+  private sync = inject(SyncService);
   private navController = inject(NavController);
 
   readonly muscleGroups = MUSCLE_GROUPS;
@@ -110,16 +112,18 @@ export class RoutineFormPage {
       })),
     };
 
-    if (this.editId === null) {
-      // POST /api/routines
-      const created = await this.ui.run('Guardando rutina…', () => this.routineService.create(data), 'Rutina creada.');
-      if (created) this.navController.navigateBack(['/tabs/routines', created.id]);
-    } else {
-      // PUT /api/routines/:id
-      const id = this.editId;
-      const updated = await this.ui.run('Guardando cambios…', () => this.routineService.update(id, data), 'Cambios guardados.');
-      if (updated) this.navController.navigateBack(['/tabs/routines', id]);
-    }
+    const id = this.editId;
+    const result = await this.ui.run('Guardando rutina…', () =>
+      this.sync.save(() => (id === null ? this.routineService.create(data) : this.routineService.update(id, data))),
+    );
+    if (!result) return;
+    await this.ui.toast(
+      result.synced ? (id === null ? 'Rutina creada.' : 'Cambios guardados.') : PENDING_MESSAGE,
+      result.synced ? undefined : 'warning',
+    );
+    // Si ya se sincronizó, getById devuelve la rutina con el id que asignó el servidor.
+    const saved = this.routineService.getById(result.value.id);
+    this.navController.navigateBack(['/tabs/routines', saved?.id ?? result.value.id]);
   }
 
   private exerciseGroup(e?: RoutineExercise) {

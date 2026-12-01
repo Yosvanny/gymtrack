@@ -213,7 +213,20 @@ ionic serve        # terminal 2: la app
 - `src/environments/environment.ts`: URL de la API para el navegador (`localhost`) y para Android (`10.0.2.2` en el emulador o la IP de la PC en un teléfono).
 - `src/app/core/api/gym-api.service.ts`: un método por endpoint, con límite de tiempo y errores convertidos a `ApiError`.
 - `src/app/core/ui-feedback.service.ts`: muestra "Cargando…" durante cada petición y un mensaje con el resultado o el error.
-- Si la API no responde, la app muestra los datos guardados en el teléfono y avisa del error.
+- Si la API no responde, los cambios se guardan en el teléfono y se envían después (ver Sincronización).
+
+## Sincronización local-remota
+
+La app funciona primero con lo guardado en el teléfono y sincroniza con la API en segundo plano.
+
+1. Cada cambio (crear, editar, renombrar, eliminar, registrar entrenamiento) se aplica al instante en el teléfono y se agrega a una **cola de pendientes** (`OutboxService`, guardada en Preferences).
+2. `SyncService` envía la cola en orden cuando hay conexión. Si varios cambios son de la misma rutina, se juntan: crear y renombrar sin conexión se envía como un solo `POST`.
+3. Después descarga rutinas y entrenamientos (`GET`) y los combina con lo que siga pendiente.
+4. Se sincroniza al abrir la app, después de cada cambio, al recuperar la conexión, al deslizar la lista, al tocar el indicador de estado y cada 30 s si quedan pendientes.
+
+**Indicadores:** "En línea · sincronizado", "Sin conexión · N cambios pendientes", "Servidor no disponible", "Sincronizando…", la etiqueta "Pendiente" en cada rutina o entrenamiento que aún no llega al servidor y el aviso fijo "Sin conexión".
+
+![Proceso de sincronización](docs/diagrama-sincronizacion.png)
 
 ## Video de bienvenida
 
@@ -240,7 +253,7 @@ Al abrir la app se muestra un video corto que se quita solo a los 5 segundos (o 
 - [x] Versión 1.0: APK, video y bitácora final
 - [x] Unidad II · 1: diseño de arquitectura cliente-servidor
 - [x] Unidad II · 2: consumo de la API REST
-- [ ] Unidad II · 3: sincronización local-remota
+- [x] Unidad II · 3: sincronización local-remota
 - [ ] Unidad II · 4: elemento multimedia
 - [ ] Versión 2.0
 

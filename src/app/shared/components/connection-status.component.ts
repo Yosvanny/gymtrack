@@ -2,10 +2,8 @@ import { Component, effect, inject } from '@angular/core';
 import { IonIcon, ToastController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { cloudOfflineOutline } from 'ionicons/icons';
-import { ExerciseService } from '../../core/services/exercise.service';
 import { NetworkService } from '../../core/services/network.service';
-import { RoutineService } from '../../core/services/routine.service';
-import { WorkoutService } from '../../core/services/workout.service';
+import { SyncService } from '../../core/sync/sync.service';
 
 /** Aviso fijo mientras no hay conexión y mensajes al perderla o recuperarla. */
 @Component({
@@ -15,7 +13,7 @@ import { WorkoutService } from '../../core/services/workout.service';
     @if (!network.online()) {
       <div class="banner" role="status">
         <ion-icon name="cloud-offline-outline" />
-        Sin conexión · mostrando datos guardados
+        Sin conexión · los cambios se guardan en el teléfono
       </div>
     }
   `,
@@ -43,9 +41,7 @@ import { WorkoutService } from '../../core/services/workout.service';
 })
 export class ConnectionStatusComponent {
   readonly network = inject(NetworkService);
-  private exercises = inject(ExerciseService);
-  private routines = inject(RoutineService);
-  private workouts = inject(WorkoutService);
+  private sync = inject(SyncService);
   private toasts = inject(ToastController);
   private wasOnline = true;
 
@@ -61,15 +57,16 @@ export class ConnectionStatusComponent {
 
   private async onChange(online: boolean): Promise<void> {
     if (!online) {
-      await this.toast('Sin conexión. Se muestran los datos guardados en el teléfono.');
+      await this.toast('Sin conexión. Puedes seguir usando la app: los cambios se guardan en el teléfono.');
       return;
     }
-    const [, routinesOk] = await Promise.all([
-      this.exercises.refresh(),
-      this.routines.refresh(),
-      this.workouts.refresh(),
-    ]);
-    await this.toast(routinesOk ? 'Conexión restablecida. Datos actualizados del servidor.' : 'Conexión restablecida.');
+    // SyncService ya empezó a sincronizar al detectar la conexión; aquí solo se espera el resultado.
+    const result = await this.sync.sync();
+    await this.toast(
+      result.sent > 0
+        ? `Conexión restablecida. ${result.sent} ${result.sent === 1 ? 'cambio enviado' : 'cambios enviados'} al servidor.`
+        : 'Conexión restablecida.',
+    );
   }
 
   private async toast(message: string): Promise<void> {
