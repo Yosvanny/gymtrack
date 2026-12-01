@@ -1,0 +1,38 @@
+@use './theme/variables';
+
+/* Estilos base de Ionic */
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/flex-utils.css';
+@import '@ionic/angular/css/display.css';
+
+/* Tema oscuro siempre activo */
+@import '@ionic/angular/css/palettes/dark.always.css';
+
+.muted {
+  color: var(--gt-muted);
+}
+
+.section-title {
+  margin: 24px 4px 12px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.gt-card {
+  background: var(--gt-surface);
+  border-radius: 18px;
+  padding: 16px;
+}
+
+.chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--gt-surface-2);
+  font-size: 0.75rem;
+  color: var(--gt-muted);
+}

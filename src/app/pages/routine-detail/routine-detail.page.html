@@ -1,0 +1,56 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/routines" text="Rutinas" />
+    </ion-buttons>
+    <ion-title>Detalle</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (routine; as r) {
+    <h1 class="title">{{ r.name }}</h1>
+    <span class="chip">{{ r.muscleGroup }} · {{ r.level }}</span>
+    <p class="muted">{{ r.description }}</p>
+
+    <div class="summary">
+      <div><strong>{{ r.durationMin }}</strong><span class="muted">min</span></div>
+      <div><strong>{{ r.exercises.length }}</strong><span class="muted">ejercicios</span></div>
+      <div><strong>{{ totalSets }}</strong><span class="muted">series</span></div>
+    </div>
+
+    <h3 class="section-title">Ejercicios</h3>
+    <div class="exercises">
+      @for (item of r.exercises; track item.exerciseId; let i = $index) {
+        <div class="gt-card exercise">
+          <div class="exercise-head">
+            <span class="number">{{ i + 1 }}</span>
+            <div>
+              <strong>{{ exercise(item.exerciseId)?.name }}</strong>
+              <p class="muted">{{ exercise(item.exerciseId)?.equipment }}</p>
+            </div>
+          </div>
+          <div class="grid">
+            <div><span class="muted">Series</span><strong>{{ item.sets }}</strong></div>
+            <div><span class="muted">Reps</span><strong>{{ item.repetitions }}</strong></div>
+            <div><span class="muted">Peso</span><strong>{{ item.weight > 0 ? item.weight + ' kg' : 'Corporal' }}</strong></div>
+            <div><span class="muted">Descanso</span><strong>{{ item.restSec }} s</strong></div>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <p class="muted">No se encontró la rutina.</p>
+  }
+</ion-content>
+
+@if (routine) {
+  <ion-footer class="ion-no-border">
+    <ion-toolbar>
+      <ion-button expand="block" class="start" (click)="startWorkout()">
+        <ion-icon slot="start" name="play" />
+        Comenzar entrenamiento
+      </ion-button>
+    </ion-toolbar>
+  </ion-footer>
+}

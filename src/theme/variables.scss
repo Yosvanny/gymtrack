@@ -1,0 +1,22 @@
+// Tema de GymTrack: oscuro con un solo color de acento (lima).
+:root {
+  --ion-color-primary: #c6f432;
+  --ion-color-primary-rgb: 198, 244, 50;
+  --ion-color-primary-contrast: #111111;
+  --ion-color-primary-contrast-rgb: 17, 17, 17;
+  --ion-color-primary-shade: #aed72c;
+  --ion-color-primary-tint: #ccf547;
+
+  --ion-background-color: #0e0e10;
+  --ion-background-color-rgb: 14, 14, 16;
+  --ion-text-color: #f2f2f2;
+  --ion-text-color-rgb: 242, 242, 242;
+  --ion-toolbar-background: #0e0e10;
+  --ion-tab-bar-background: #17171a;
+  --ion-item-background: #1b1b1f;
+  --ion-card-background: #1b1b1f;
+
+  --gt-surface: #1b1b1f;
+  --gt-surface-2: #26262b;
+  --gt-muted: #9a9aa2;
+}

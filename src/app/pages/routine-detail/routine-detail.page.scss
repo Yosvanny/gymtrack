@@ -1,0 +1,61 @@
+.title { margin: 8px 0 6px; font-size: 1.7rem; font-weight: 800; }
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 12px 4px;
+    border-radius: 14px;
+    background: var(--gt-surface);
+  }
+  strong { font-size: 0.95rem; }
+  span { font-size: 0.72rem; }
+}
+
+.exercises { display: flex; flex-direction: column; gap: 10px; }
+
+.exercise-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  p { margin: 2px 0 0; font-size: 0.8rem; }
+}
+
+.number {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  background: rgba(var(--ion-color-primary-rgb), 0.15);
+  color: var(--ion-color-primary);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px;
+    border-radius: 10px;
+    background: var(--gt-surface-2);
+  }
+  span { font-size: 0.7rem; }
+  strong { font-size: 0.9rem; }
+}
+
+ion-footer ion-toolbar { --padding-start: 16px; --padding-end: 16px; --padding-bottom: 8px; }
+.start { --border-radius: 14px; font-weight: 700; margin: 0; }

@@ -1,0 +1,60 @@
+<ion-content class="ion-padding">
+  <header class="greeting">
+    <p class="muted">Bienvenido de nuevo</p>
+    <h1>Hola, {{ user.name }}</h1>
+  </header>
+
+  <!-- Rutina del día -->
+  <section class="today">
+    <span class="today-label">Rutina de hoy</span>
+    <h2>{{ todayRoutine.name }}</h2>
+    <p>{{ todayRoutine.exercises.length }} ejercicios · {{ todayRoutine.durationMin }} min · {{ todayRoutine.level }}</p>
+    <ion-button expand="block" class="dark-btn" [routerLink]="['/tabs/routines', todayRoutine.id]">
+      <ion-icon slot="start" name="barbell" />
+      Ver rutina
+    </ion-button>
+  </section>
+
+  <!-- Entrenamientos completados -->
+  <div class="stats">
+    <div class="gt-card stat">
+      <ion-icon name="trophy" />
+      <strong>{{ sessions.length }}</strong>
+      <span class="muted">Entrenamientos</span>
+    </div>
+    <div class="gt-card stat">
+      <ion-icon name="time-outline" />
+      <strong>{{ totalMinutes }}</strong>
+      <span class="muted">Minutos</span>
+    </div>
+    <div class="gt-card stat">
+      <ion-icon name="flame" />
+      <strong>{{ user.weeklyGoal }}</strong>
+      <span class="muted">Meta semanal</span>
+    </div>
+  </div>
+
+  <!-- Acceso rápido a rutinas -->
+  <h3 class="section-title">Acceso rápido</h3>
+  <div class="quick">
+    @for (routine of routines; track routine.id) {
+      <a class="quick-item" [routerLink]="['/tabs/routines', routine.id]">
+        <span class="quick-letter">{{ routine.name.charAt(0) }}</span>
+        <span>{{ routine.name }}</span>
+      </a>
+    }
+  </div>
+
+  <h3 class="section-title">Últimos entrenamientos</h3>
+  <div class="history">
+    @for (session of sessions; track session.id) {
+      <div class="gt-card history-item">
+        <div>
+          <strong>{{ routineName(session.routineId) }}</strong>
+          <p class="muted">{{ session.date | date: 'EEE d MMM, HH:mm' }}</p>
+        </div>
+        <span class="chip">{{ session.durationMin }} min</span>
+      </div>
+    }
+  </div>
+</ion-content>
