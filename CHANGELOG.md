@@ -1,5 +1,16 @@
 # Cambios
 
+## 2.0.0 (diciembre 2026)
+
+Versión para el examen de la unidad II: **Connected Ionic App**.
+
+- Integra las subsecciones 1 a 4: API REST propia (Express + SQLite), CRUD remoto, sincronización local-remota con cola de pendientes, manejo de errores de red y fotos de progreso.
+- README reescrito con la tabla de requisitos, instrucciones de Android (`npx cap run android`) y estructura actual.
+- `docs/api.md`: sección para probar cada endpoint con `curl`.
+- `docs/guia-defensa.md`: recorrido de una petición y tres ejercicios para agregar o modificar endpoints.
+- Bitácoras de IA y de problemas actualizadas.
+- Android: plugins de cámara y archivos registrados (`cap sync`), `versionCode 2` y `versionName 2.0.0`.
+
 ## Unidad II · 4: multimedia
 
 - Pestaña Progreso con fotos tomadas con la cámara o elegidas de la galería (Capacitor Camera 9).

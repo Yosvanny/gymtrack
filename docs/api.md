@@ -125,6 +125,27 @@ Todas las respuestas de error usan el mismo formato:
 
 Si la app no recibe respuesta (sin internet o servidor apagado), el error se maneja del lado del cliente como `NETWORK_ERROR`.
 
+## Probar los endpoints
+
+Con la API encendida (`npm run api`), los `GET` se pueden abrir directo en el navegador. Para los demás, usa **Git Bash** (viene con Git; en PowerShell las comillas del JSON se pierden):
+
+```bash
+curl http://localhost:3000/api/health
+curl http://localhost:3000/api/routines/1
+
+curl -X POST http://localhost:3000/api/routines -H "Content-Type: application/json" \
+  -d '{"name":"Prueba","description":"","muscleGroup":"Core","level":"Principiante","durationMin":20,"exercises":[{"exerciseId":21,"sets":3,"repetitions":15,"weight":0,"restSec":45}]}'
+
+# usa el "id" que devolvió el POST (4 con la base recién creada)
+curl -X PATCH http://localhost:3000/api/routines/4 -H "Content-Type: application/json" -d '{"name":"Prueba B"}'
+curl -X DELETE http://localhost:3000/api/routines/4 -i
+
+curl -X POST http://localhost:3000/api/routines -H "Content-Type: application/json" -d '{}'   # 400 VALIDATION_ERROR
+curl http://localhost:3000/api/routines/999                                                    # 404 NOT_FOUND
+```
+
+Cada petición aparece en la terminal de la API con su código y tiempo, por ejemplo `POST   /api/routines → 201 (4 ms)`.
+
 ## Base de datos (SQLite)
 
 ![Modelo de la base de datos](diagrama-base-de-datos.png)

@@ -299,3 +299,31 @@ El modelo de datos se revisó con IA desde la sección 1 (prompt 1). Esa revisi�
 | Subir las fotos al servidor | **Descartado** | No lo pide la subsección y las fotos de progreso son privadas; se puede agregar después. |
 | Estilo `.empty ion-icon` del estado vacío | **Modificado** | También afectaba al ícono del botón (quedaba lima sobre lima); se cambió a `.empty > ion-icon`. |
 | Selectores Antes/Después con fecha y nota completas | **Modificado** | Se salían de la pantalla en teléfono; ahora muestran solo la nota (o la fecha) y se recortan. |
+
+## Subsección 5: Examen-proyecto, versión 2.0
+
+### Prompt 1: Cierre de la versión 2.0
+
+**Fecha:** 1 de diciembre de 2026
+
+**Prompt:**
+
+> 5.- Examen-proyecto unidad II: Connected Ionic App, versión 2.0. […] Entregables: lo de la unidad I, arquitectura cliente-servidor, API REST, CRUD remoto, persistencia local, sincronización, manejo de errores de red, elemento multimedia, interfaz funcional, repositorio, APK o demo, documentación de endpoints y bitácora de IA. En el examen se hace demo y defensa del código modificando o agregando un endpoint o consumo en vivo.
+>
+> Hay que hacer lo último, la 5.
+
+**Proceso seguido con la IA:**
+
+1. La IA revisó el repositorio: los commits de las subsecciones 3 y 4 estaban subidos y quedaban sin subir los archivos de Android que genera `cap sync` al registrar la cámara y Filesystem. Se revisaron y se incluyeron en la versión.
+2. Comparó cada entregable con el proyecto. Todo estaba implementado; lo que faltaba era documentación al día (el README todavía describía la versión 1.0) y preparación para la defensa.
+3. Propuso tres ejercicios de práctica para la parte en vivo, los implementó en una copia aparte, los probó con `curl` y en la app, y después los quitó para que se hagan durante el examen.
+
+| Propuesta o código | Decisión | Motivo |
+| --- | --- | --- |
+| Versión 2.0.0 en `package.json`, la API y Android (`versionCode 2`) | **Aceptado** | Identifica la entrega del examen. |
+| Reescribir el README con la tabla de requisitos | **Aceptado** | El README anterior hablaba del catálogo en GitHub y de datos simulados, que ya no aplica. |
+| Sección "Probar los endpoints" con `curl` en `docs/api.md` | **Modificado** | Se agregó la nota de usar Git Bash, porque en PowerShell se pierden las comillas del JSON. |
+| Guía de defensa con tres ejercicios (`/api/stats`, filtro por grupo muscular, historial por rutina) | **Aceptado** | Cubre agregar un endpoint, modificar uno existente y consumirlos en dos vistas distintas. |
+| Dejar los ejercicios ya implementados en el código | **Descartado** | En el examen hay que hacerlos en vivo; quedan como práctica en `docs/guia-defensa.md`. |
+| Mostrar en la app el error cuando el servidor rechaza un cambio pendiente | **Descartado** | La app valida lo mismo antes de guardar, así que casi no ocurre; se documentó como registro en consola. |
+

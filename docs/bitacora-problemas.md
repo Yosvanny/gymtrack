@@ -11,6 +11,9 @@ Problemas reales encontrados durante el desarrollo de GymTrack y cómo se soluci
 | 5 | 1 dic 2026 | El aviso "Sin conexión" tapaba el botón "Crear rutina" | Mover el aviso arriba y hacerlo transparente a los toques | Sí |
 | 6 | 1 dic 2026 | `cap add android` falló: "The Capacitor CLI requires NodeJS >=24.0.0" | Usar Node 24 para los comandos de Capacitor | Sí |
 | 7 | 1 dic 2026 | El zip de la sección 3 se descomprimió en una subcarpeta y se subió duplicado al repo | Borrar la subcarpeta con `git rm -r` | Sí |
+| 8 | 1 dic 2026 | La API no encontraba la base de datos en Windows | Construir la ruta con `fileURLToPath` | Sí |
+| 9 | 1 dic 2026 | El ícono del botón "Agregar foto" no se veía (lima sobre lima) | Limitar el estilo a `.empty > ion-icon` | Sí |
+| 10 | 1 dic 2026 | Los selectores Antes/Después se salían de la pantalla del teléfono | `min-width: 0` y mostrar solo la nota o la fecha | Sí |
 
 ---
 
@@ -75,3 +78,27 @@ error: remote origin already exists.
 **Causa:** el zip con los cambios de la sección 3 se descomprimió dentro de una carpeta nueva en lugar de encima del proyecto. Los archivos correctos sí se habían actualizado en `src/`, así que la carpeta solo era una copia.
 
 **Solución:** `git rm -r gymtrack-seccion3` y un commit. Al descomprimir cambios, extraer directamente en la raíz del proyecto.
+
+## 8. La API no encontraba la base de datos en Windows
+
+**Síntoma:** la ruta de `gymtrack.db` quedaba como `/C:/dev/...`, con una diagonal de más al inicio.
+
+**Causa:** `new URL(import.meta.url).pathname` devuelve la ruta en formato URL, que en Windows no es una ruta válida del sistema.
+
+**Solución:** convertirla con `fileURLToPath` de `node:url`, que da la ruta correcta en Windows, Linux y macOS.
+
+## 9. El ícono del botón "Agregar foto" no se veía
+
+**Síntoma:** en la pestaña Progreso vacía, el botón aparecía lima sin ícono.
+
+**Causa:** el estilo `.empty ion-icon` (ícono grande y lima del estado vacío) también se aplicaba al ícono dentro del botón, que es lima.
+
+**Solución:** cambiar el selector a `.empty > ion-icon` para que solo afecte al ícono directo del estado vacío.
+
+## 10. Los selectores Antes/Después se salían de la pantalla
+
+**Síntoma:** en un teléfono de 390 px, los selectores del comparador empujaban el contenido fuera de la pantalla.
+
+**Causa:** cada opción mostraba fecha y nota completas, y los elementos flex no se encogen por debajo de su contenido.
+
+**Solución:** `min-width: 0` en los selectores y mostrar solo la nota (o la fecha si no hay nota), recortada con puntos suspensivos.
