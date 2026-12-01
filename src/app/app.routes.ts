@@ -25,6 +25,10 @@ export const routes: Routes = [
           import('./pages/routine-form/routine-form.page').then((m) => m.RoutineFormPage),
       },
       {
+        path: 'routines/:id/workout',
+        loadComponent: () => import('./pages/workout/workout.page').then((m) => m.WorkoutPage),
+      },
+      {
         path: 'routines/:id',
         loadComponent: () =>
           import('./pages/routine-detail/routine-detail.page').then((m) => m.RoutineDetailPage),

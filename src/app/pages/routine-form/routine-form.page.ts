@@ -110,11 +110,11 @@ export class RoutineFormPage {
 
     try {
       if (this.editId === null) {
-        const created = this.routineService.create(data);
+        const created = await this.routineService.create(data);
         await this.showToast('Rutina creada.');
         this.navController.navigateBack(['/tabs/routines', created.id]);
       } else {
-        this.routineService.update(this.editId, data);
+        await this.routineService.update(this.editId, data);
         await this.showToast('Cambios guardados.');
         this.navController.navigateBack(['/tabs/routines', this.editId]);
       }

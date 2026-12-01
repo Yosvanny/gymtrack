@@ -97,3 +97,30 @@ error: remote origin already exists.
 ### Revisión del modelo con IA
 
 El modelo de datos se revisó con IA desde la sección 1 (prompt 1). Esa revisión detectó que `Exercise` mezclaba los datos del catálogo con la configuración de cada rutina; separarlo en `Exercise` y `RoutineExercise` es lo que permite que el CRUD edite las series, repeticiones y peso de una rutina sin modificar el catálogo.
+
+---
+
+## Sección 3: Persistencia local en Ionic
+
+### Prompt 1: Implementación de la persistencia
+
+**Fecha:** 1 de diciembre de 2026
+
+**Prompt:**
+
+> SECCIÓN 3: Persistencia local en Ionic. Agregar persistencia para evitar que la información desaparezca al cerrar la aplicación. Puede utilizarse, según el proyecto: Ionic Storage, Preferences, SQLite, almacenamiento de archivos o alguna tecnología equivalente aprobada. Entregarán: Aplicación funcional. Alta, consulta, modificación y eliminación de información persistente. Video corto demostrando que los datos permanecen después de cerrar/reabrir la aplicación. Código en repositorio. Prompts relevantes utilizados durante la implementación.
+>
+> Sección 3.
+
+**Respuesta de la IA:** Eligió Capacitor Preferences, creó `StorageService`, hizo que `RoutineService` y `WorkoutService` carguen los datos al abrir la app y guarden después de cada cambio, y agregó la vista "Entrenamiento en curso" para registrar entrenamientos. Probó en el navegador que los datos siguen después de recargar y de abrir una pestaña nueva.
+
+| Propuesta o código | Decisión | Motivo |
+| --- | --- | --- |
+| Capacitor Preferences en lugar de Ionic Storage o SQLite | **Aceptado** | Los datos son pocos y con forma de listas; Preferences no necesita configuración extra y funciona igual en navegador y Android. SQLite sería excesivo para este volumen. |
+| `StorageService` como única clase que toca el almacenamiento | **Aceptado** | Si después se cambia a SQLite, solo cambia este servicio. |
+| Cargar los datos con `provideAppInitializer` | **Aceptado** | Evita que una página se muestre vacía mientras se leen los datos. |
+| Guardar las rutinas de ejemplo la primera vez | **Aceptado** | La app no arranca vacía, pero después ya solo usa lo guardado. |
+| Métodos `create`, `update` y `delete` síncronos | **Modificado** | Pasaron a `async` porque guardar en almacenamiento es asíncrono; el formulario y el detalle ahora usan `await`. |
+| Método `add()` en `WorkoutService` (descartado en la sección 2) | **Aceptado** | Ahora sí se usa: guarda el entrenamiento al terminarlo. |
+| Método `delete()` para entrenamientos | **Descartado** | No hay ninguna pantalla que lo use todavía. |
+| Vista "Entrenamiento en curso" | **Aceptado** | Cumple el objetivo de registrar entrenamientos y permite demostrar la persistencia en el video. |

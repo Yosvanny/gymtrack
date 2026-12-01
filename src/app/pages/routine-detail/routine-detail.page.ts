@@ -61,7 +61,7 @@ export class RoutineDetailPage {
 
   private async delete(): Promise<void> {
     try {
-      this.routineService.delete(this.id);
+      await this.routineService.delete(this.id);
       await this.showToast('Rutina eliminada.');
       this.navController.navigateBack('/tabs/routines');
     } catch (error) {
@@ -69,9 +69,8 @@ export class RoutineDetailPage {
     }
   }
 
-  async startWorkout(): Promise<void> {
-    // El registro de entrenamientos se implementa junto con la persistencia (sección 3).
-    await this.showToast('El registro de entrenamientos llega en la siguiente versión.');
+  startWorkout(): void {
+    this.navController.navigateForward(['/tabs/routines', this.id, 'workout']);
   }
 
   private async showToast(message: string): Promise<void> {
