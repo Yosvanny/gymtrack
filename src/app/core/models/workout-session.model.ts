@@ -5,4 +5,6 @@ export interface WorkoutSession {
   date: string; // ISO 8601
   durationMin: number;
   completed: boolean;
+  /** Fecha de la última modificación (la asigna la API). */
+  updatedAt?: string;
 }

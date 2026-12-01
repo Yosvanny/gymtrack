@@ -173,3 +173,49 @@ El modelo de datos se revisó con IA desde la sección 1 (prompt 1). Esa revisi�
 | Generar el APK en la nube | **Descartado** | El entorno de la IA no tiene acceso a las descargas del SDK de Android ni de Gradle; el APK se genera con Android Studio en la computadora del alumno. |
 | Requisito de Node 22.22 en el README | **Modificado** | Al agregar Android se encontró que la CLI de Capacitor 9 exige Node 24; se actualizó el requisito. |
 | Script `npm run build:android` | **Aceptado** | Junta en un comando la compilación y la sincronización con Android. |
+
+---
+
+# Unidad II: Arquitectura cliente-servidor
+
+## Subsección 1: Diseño de arquitectura cliente-servidor
+
+### Prompt 1: Diseño de la arquitectura
+
+**Fecha:** 1 de diciembre de 2026
+
+**Prompt:**
+
+> Ahora empezaremos con esta sección "Arquitectura Cliente-Servidor en los móviles" que se divide en varias subsecciones [...] 1.- Diseño de arquitectura cliente-servidor. Convertir la aplicación de la Unidad I en un cliente móvil conectado a un servicio web. Entregarán: Diagrama Cliente → API → Base de datos. Lista de endpoints requeridos. Métodos HTTP utilizados. Modelo JSON de intercambio de información. Servicio Angular preparado para consumir la API. Explicación de la arquitectura propuesta. Evidencia de uso de IA para analizar o mejorar la arquitectura.
+
+**Respuesta de la IA:** Comparó opciones de backend, propuso Node.js + Express con SQLite, diseñó los endpoints, el formato JSON y de errores, las tablas de la base de datos, y creó `GymApiService` y `ApiError` en la app.
+
+**Análisis de alternativas hecho con IA:**
+
+| Opción | Ventajas | Desventajas | Decisión |
+| --- | --- | --- | --- |
+| Node.js + Express + SQLite | Mismo lenguaje que la app; la base de datos es un archivo y SQLite ya viene en Node 24; fácil de modificar en el examen | Para producción real se cambiaría a una base de datos de servidor | **Elegida** |
+| PHP + MySQL (XAMPP) | Ya lo usé en otros proyectos | Hay que tener XAMPP corriendo y otro lenguaje en el proyecto | Descartada |
+| Firebase / Supabase | No hay que programar servidor | No hay endpoints propios que mostrar ni modificar en el examen | Descartada |
+| json-server | Muy rápido de montar | No permite validaciones ni reglas propias | Descartada |
+
+**Mejoras a la arquitectura que salieron del análisis:**
+
+| Propuesta | Decisión | Motivo |
+| --- | --- | --- |
+| Campo `updatedAt` en rutinas y entrenamientos y filtro `?updatedSince=` | **Aceptado** | Permite que la sincronización (subsección 3) pida solo lo que cambió. |
+| Formato de error único `{ error: { code, message } }` | **Aceptado** | La app muestra el mensaje del servidor sin casos especiales. |
+| PUT para guardar el formulario y PATCH para cambios sueltos | **Aceptado** | Cada método se usa para lo que está pensado. |
+| Tabla `routine_exercises` en lugar de guardar los ejercicios como texto JSON | **Aceptado** | Mantiene la relación con `exercises` y permite consultarla con SQL. |
+| Límite de 8 segundos por petición y `ApiError.isConnectionProblem` | **Aceptado** | Distinguir "sin conexión" de "error del servidor" es la base de la sincronización. |
+| Autenticación con usuario y contraseña | **Descartado por ahora** | La app tiene un solo usuario; no está en los requisitos de la unidad. |
+
+### Video de bienvenida en Inicio
+
+**Prompt:** "En la pantalla de inicio pondrás un video de un meme, en este caso me dirás dónde y cómo agregarlo, solo que esté en el inicio unos segundos y se quite."
+
+| Propuesta | Decisión | Motivo |
+| --- | --- | --- |
+| Componente `IntroVideoComponent` que se quita solo a los 5 segundos o al tocarlo | **Aceptado** | Cumple lo pedido sin estorbar el uso de la app. |
+| Mostrarlo solo una vez por apertura de la app | **Aceptado** | Si saliera cada vez que se regresa a Inicio, sería molesto. |
+| Si el navegador bloquea el sonido, reproducir sin sonido | **Aceptado** | Los navegadores no dejan reproducir con sonido sin un toque previo. |

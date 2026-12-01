@@ -1,5 +1,12 @@
 # Cambios
 
+## Unidad II · 1: diseño cliente-servidor
+
+- Documentación de la API en `docs/api.md` (endpoints, métodos, JSON, errores y base de datos).
+- `GymApiService` y `ApiError` para consumir la API; `provideHttpClient` y `environment.apiUrl`.
+- Campo opcional `updatedAt` en `Routine` y `WorkoutSession`.
+- Video de bienvenida en Inicio (`public/media/meme.mp4`).
+
 ## 1.0.0 (diciembre 2026)
 
 Primera versión completa para el examen de la unidad 1.

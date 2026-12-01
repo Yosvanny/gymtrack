@@ -12,7 +12,9 @@ export interface Routine {
   level: Level;
   durationMin: number;
   exercises: RoutineExercise[];
+  /** Fecha de la última modificación (la asigna la API). */
+  updatedAt?: string;
 }
 
 /** Datos para crear o editar una rutina: todo excepto el id, que asigna el servicio. */
-export type RoutineData = Omit<Routine, 'id'>;
+export type RoutineData = Omit<Routine, 'id' | 'updatedAt'>;

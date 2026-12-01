@@ -190,6 +190,17 @@ Las rutinas y los entrenamientos son locales, así que todo el CRUD funciona sin
 
 Los problemas encontrados durante el desarrollo están en [docs/bitacora-problemas.md](docs/bitacora-problemas.md).
 
+## Unidad II: arquitectura cliente-servidor
+
+La app pasa a ser un cliente de una API REST (Node.js + Express + SQLite). La documentación completa de endpoints, métodos HTTP, modelo JSON y base de datos está en [docs/api.md](docs/api.md).
+
+- `src/environments/environment.ts`: URL de la API (`localhost`, `10.0.2.2` para el emulador o la IP de la PC para un teléfono).
+- `src/app/core/api/gym-api.service.ts`: un método por endpoint, con límite de tiempo y errores convertidos a `ApiError`.
+
+## Video de bienvenida
+
+Al abrir la app se muestra un video corto que se quita solo a los 5 segundos (o al tocarlo). Para cambiarlo, reemplaza `public/media/meme.mp4` (MP4 H.264, de preferencia menos de 5 MB). Si el archivo no existe, simplemente no se muestra.
+
 ## Capturas
 
 | Inicio | Mis rutinas | Detalle de rutina |
@@ -209,6 +220,11 @@ Los problemas encontrados durante el desarrollo están en [docs/bitacora-problem
 - [x] Sección 3: persistencia local
 - [x] Sección 4: operación offline y manejo de errores
 - [x] Versión 1.0: APK, video y bitácora final
+- [x] Unidad II · 1: diseño de arquitectura cliente-servidor
+- [ ] Unidad II · 2: consumo de la API REST
+- [ ] Unidad II · 3: sincronización local-remota
+- [ ] Unidad II · 4: elemento multimedia
+- [ ] Versión 2.0
 
 ## Autor
 

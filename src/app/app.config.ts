@@ -1,4 +1,5 @@
 import { registerLocaleData } from '@angular/common';
+import { provideHttpClient, withFetch } from '@angular/common/http';
 import localeEs from '@angular/common/locales/es-MX';
 import {
   ApplicationConfig,
@@ -26,6 +27,7 @@ export const appConfig: ApplicationConfig = {
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     provideIonicAngular({ mode: 'ios' }),
     provideRouter(routes, withPreloading(PreloadAllModules)),
+    provideHttpClient(withFetch()),
     { provide: ErrorHandler, useClass: GlobalErrorHandler },
     // Carga los datos guardados antes de mostrar la primera pantalla.
     provideAppInitializer(async () => {
