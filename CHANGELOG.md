@@ -1,5 +1,12 @@
 # Cambios
 
+## Unidad II · 4: multimedia
+
+- Pestaña Progreso con fotos tomadas con la cámara o elegidas de la galería (Capacitor Camera 9).
+- Las fotos se guardan con Capacitor Filesystem; la lista y las notas en Preferences.
+- Galería responsiva, visor con edición de nota y eliminación, animación al agregar.
+- Comparador interactivo antes/después (`BeforeAfterComponent`).
+
 ## Unidad II · 3: sincronización local-remota
 
 - `OutboxService`: cola de cambios pendientes guardada en el teléfono, con unión de cambios de la misma rutina.

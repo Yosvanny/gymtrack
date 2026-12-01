@@ -33,6 +33,10 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/routine-detail/routine-detail.page').then((m) => m.RoutineDetailPage),
       },
+      {
+        path: 'progress',
+        loadComponent: () => import('./pages/progress/progress.page').then((m) => m.ProgressPage),
+      },
       { path: '', redirectTo: 'home', pathMatch: 'full' },
     ],
   },

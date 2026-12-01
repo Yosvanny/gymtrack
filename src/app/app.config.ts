@@ -16,6 +16,7 @@ import { GlobalErrorHandler } from './core/global-error-handler';
 import { ExerciseService } from './core/services/exercise.service';
 import { NetworkService } from './core/services/network.service';
 import { RoutineService } from './core/services/routine.service';
+import { ProgressPhotoService } from './core/services/progress-photo.service';
 import { OutboxService } from './core/sync/outbox.service';
 import { SyncService } from './core/sync/sync.service';
 import { WorkoutService } from './core/services/workout.service';
@@ -39,9 +40,11 @@ export const appConfig: ApplicationConfig = {
       const workouts = inject(WorkoutService);
       const exercises = inject(ExerciseService);
       const sync = inject(SyncService);
+      const photos = inject(ProgressPhotoService);
       await network.init();
       // 1. Persistencia local: la app abre al instante con lo guardado en el teléfono...
       await Promise.all([outbox.load(), routines.loadCache(), workouts.loadCache(), exercises.loadCache()]);
+      void photos.load();
       // 2. ...y se sincroniza con el servidor en segundo plano.
       void sync.sync();
     }),

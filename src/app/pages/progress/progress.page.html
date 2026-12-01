@@ -1,0 +1,88 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Progreso</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="view()" (ionChange)="view.set($any($event.detail.value))">
+      <ion-segment-button value="gallery"><ion-label>Galería ({{ photos().length }})</ion-label></ion-segment-button>
+      <ion-segment-button value="compare" [disabled]="photos().length < 2"><ion-label>Antes / después</ion-label></ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (view() === 'gallery') {
+    @if (photos().length === 0) {
+      <div class="empty">
+        <ion-icon name="images-outline" />
+        <h2>Registra tu progreso</h2>
+        <p class="muted">Toma una foto o elige una de tu galería. Con dos o más podrás compararlas.</p>
+        <ion-button (click)="addPhoto()"><ion-icon slot="start" name="camera" /> Agregar primera foto</ion-button>
+      </div>
+    } @else {
+      <div class="grid">
+        @for (photo of photos(); track photo.id) {
+          <button class="tile" [class.new]="photo.id === justAdded()" (click)="selected.set(photo)" type="button">
+            <img [src]="sources()[photo.id]" [alt]="'Foto del ' + (photo.date | date: 'd MMM')" loading="lazy" />
+            <span class="info">
+              <strong>{{ photo.date | date: 'd MMM y' }}</strong>
+              @if (photo.note) { <span>{{ photo.note }}</span> }
+            </span>
+          </button>
+        }
+      </div>
+    }
+  } @else if (before() && after()) {
+    <app-before-after
+      [before]="sources()[before()!.id]"
+      [after]="sources()[after()!.id]"
+      [beforeLabel]="(before()!.date | date: 'd MMM') ?? ''"
+      [afterLabel]="(after()!.date | date: 'd MMM') ?? ''"
+    />
+    <p class="muted hint">Arrastra la barra para comparar.</p>
+    <div class="pickers">
+      <ion-select label="Antes" labelPlacement="stacked" interface="action-sheet" cancelText="Cancelar"
+                  [value]="before()!.id" (ionChange)="beforeId.set($event.detail.value)">
+        @for (p of photos(); track p.id) {
+          <ion-select-option [value]="p.id">{{ p.note || (p.date | date: 'd MMM, HH:mm') }}</ion-select-option>
+        }
+      </ion-select>
+      <ion-select label="Después" labelPlacement="stacked" interface="action-sheet" cancelText="Cancelar"
+                  [value]="after()!.id" (ionChange)="afterId.set($event.detail.value)">
+        @for (p of photos(); track p.id) {
+          <ion-select-option [value]="p.id">{{ p.note || (p.date | date: 'd MMM, HH:mm') }}</ion-select-option>
+        }
+      </ion-select>
+    </div>
+  }
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (click)="addPhoto()" aria-label="Agregar foto">
+      <ion-icon name="add" />
+    </ion-fab-button>
+  </ion-fab>
+
+  <!-- Visor de una foto -->
+  <ion-modal [isOpen]="selected() !== null" (didDismiss)="selected.set(null)">
+    <ng-template>
+      <ion-header class="ion-no-border">
+        <ion-toolbar>
+          <ion-title>{{ selected()?.date | date: 'd MMMM y' }}</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="selected.set(null)" aria-label="Cerrar"><ion-icon slot="icon-only" name="close" /></ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding viewer">
+        @if (selected(); as photo) {
+          <img [src]="sources()[photo.id]" alt="Foto de progreso" />
+          <p class="note">{{ photo.note || 'Sin nota' }}</p>
+          <div class="actions">
+            <ion-button fill="outline" (click)="editNote(photo)"><ion-icon slot="start" name="create-outline" /> Editar nota</ion-button>
+            <ion-button fill="outline" color="danger" (click)="confirmDelete(photo)"><ion-icon slot="start" name="trash-outline" /> Eliminar</ion-button>
+          </div>
+        }
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

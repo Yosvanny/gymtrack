@@ -16,6 +16,7 @@ Desarrollar una aplicación móvil que permita a los usuarios consultar rutinas 
 - Capacitor 9 (para generar la app Android)
 - Capacitor Preferences (persistencia local)
 - Capacitor Network (detección de conexión)
+- Capacitor Camera y Filesystem (fotos de progreso)
 - Git
 
 ## Funcionalidades de la versión 1.0
@@ -62,6 +63,7 @@ Para probar en un teléfono conectado por USB (con depuración USB activada): `n
 | Mis rutinas | `/tabs/routines` | Lista de rutinas con grupo muscular, número de ejercicios y duración |
 | Detalle de rutina | `/tabs/routines/:id` | Ejercicios con series, repeticiones, peso recomendado, descanso; botones para editar y eliminar |
 | Entrenamiento en curso | `/tabs/routines/:id/workout` | Cronómetro, series por marcar y botón para guardar el entrenamiento |
+| Progreso | `/tabs/progress` | Fotos de progreso: cámara, galería, visor y comparador antes/después |
 | Nueva / editar rutina | `/tabs/routines/new` · `/tabs/routines/:id/edit` | Formulario con validaciones para crear o modificar una rutina y sus ejercicios |
 
 ## Estructura
@@ -228,6 +230,17 @@ La app funciona primero con lo guardado en el teléfono y sincroniza con la API 
 
 ![Proceso de sincronización](docs/diagrama-sincronizacion.png)
 
+## Fotos de progreso (multimedia)
+
+Pestaña **Progreso**:
+
+- **Agregar foto:** con la cámara (`Camera.takePhoto`) o desde la galería (`Camera.chooseFromGallery`), con una nota opcional como el peso.
+- **Guardado:** la imagen se copia a la carpeta privada de la app con `Filesystem` (`photos/<id>.jpeg`) y la lista con fecha y nota en Preferences. Las fotos no se envían al servidor.
+- **Galería responsiva:** cuadrícula que pasa de 2 columnas en teléfono a más en tablet; al tocar una foto se abre en grande para editar la nota o eliminarla.
+- **Antes / después:** componente interactivo (`BeforeAfterComponent`) con dos fotos encimadas y una barra que se arrastra con el dedo, el mouse o las flechas del teclado.
+
+En Android el plugin de cámara no necesita permisos extra (usa el selector de fotos del sistema). Después de instalar los plugins hay que correr `npx cap sync android`.
+
 ## Video de bienvenida
 
 Al abrir la app se muestra un video corto que se quita solo a los 5 segundos (o al tocarlo). Para cambiarlo, reemplaza `public/media/meme.mp4` (MP4 H.264, de preferencia menos de 5 MB). Si el archivo no existe, simplemente no se muestra.
@@ -254,7 +267,7 @@ Al abrir la app se muestra un video corto que se quita solo a los 5 segundos (o 
 - [x] Unidad II · 1: diseño de arquitectura cliente-servidor
 - [x] Unidad II · 2: consumo de la API REST
 - [x] Unidad II · 3: sincronización local-remota
-- [ ] Unidad II · 4: elemento multimedia
+- [x] Unidad II · 4: elemento multimedia
 - [ ] Versión 2.0
 
 ## Autor

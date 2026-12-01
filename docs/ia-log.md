@@ -270,3 +270,32 @@ El modelo de datos se revisó con IA desde la sección 1 (prompt 1). Esa revisi�
 | Descartar cambios que el servidor rechaza (400/404) | **Aceptado** | Un cambio inválido no debe bloquear el resto de la cola. |
 | Reintento automático cada 30 s si quedan pendientes | **Aceptado** | Cubre el caso de "hay internet pero el servidor está caído", que no dispara el evento de reconexión. |
 | `refresh()` en `RoutineService` y `WorkoutService` (subsección 2) | **Descartado** | La descarga ahora la hace `SyncService` para respetar los pendientes. |
+
+## Subsección 4: Multimedia e integración gráfica
+
+### Prompt 1: Elemento multimedia
+
+**Fecha:** 1 de diciembre de 2026
+
+**Prompt:**
+
+> 4.- Multi e integración gráfica. Agregar a la aplicación un elemento multimedia o una interacción gráfica relacionada con su proyecto. Ejemplos: cámara, fotografías, galería, audio, archivos, animaciones, gráficos, componentes visuales interactivos. Entregarán: Funcionalidad integrada en la aplicación. Interfaz Ionic responsiva. Evidencia en dispositivo/emulador. Código fuente. Video corto. Registro del proceso seguido con IA.
+>
+> Ahora la que sigue, la 4.
+
+**Proceso seguido con la IA:**
+
+1. La IA propuso fotos de progreso (cámara + galería) con un comparador antes/después, porque es lo que más se relaciona con una app de gimnasio y cubre multimedia e interacción gráfica a la vez.
+2. Al instalar `@capacitor/camera@9` revisó sus definiciones y encontró que `getPhoto` está marcado como obsoleto; usó la API nueva (`takePhoto` y `chooseFromGallery`).
+3. Revisó la documentación del plugin para Android: no requiere permisos porque usa el selector de fotos del sistema.
+4. Probó el flujo en el navegador con imágenes de prueba (siluetas, sin fotos de personas), en tamaño de teléfono y de tablet. Encontró dos errores visuales y los corrigió.
+
+| Propuesta o código | Decisión | Motivo |
+| --- | --- | --- |
+| Fotos de progreso con cámara y galería | **Aceptado** | Relacionado directamente con el objetivo de la app. |
+| Comparador antes/después arrastrable | **Aceptado** | Cubre la parte de "componente visual interactivo". |
+| `Camera.getPhoto` | **Descartado** | Está obsoleto en Camera 9; se usaron `takePhoto` y `chooseFromGallery`. |
+| Copiar la imagen a la carpeta de la app con Filesystem | **Aceptado** | La foto no se pierde si el usuario la borra de su galería. |
+| Subir las fotos al servidor | **Descartado** | No lo pide la subsección y las fotos de progreso son privadas; se puede agregar después. |
+| Estilo `.empty ion-icon` del estado vacío | **Modificado** | También afectaba al ícono del botón (quedaba lima sobre lima); se cambió a `.empty > ion-icon`. |
+| Selectores Antes/Después con fecha y nota completas | **Modificado** | Se salían de la pantalla en teléfono; ahora muestran solo la nota (o la fecha) y se recortan. |
