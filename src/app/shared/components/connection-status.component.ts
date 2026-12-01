@@ -4,6 +4,8 @@ import { addIcons } from 'ionicons';
 import { cloudOfflineOutline } from 'ionicons/icons';
 import { ExerciseService } from '../../core/services/exercise.service';
 import { NetworkService } from '../../core/services/network.service';
+import { RoutineService } from '../../core/services/routine.service';
+import { WorkoutService } from '../../core/services/workout.service';
 
 /** Aviso fijo mientras no hay conexión y mensajes al perderla o recuperarla. */
 @Component({
@@ -13,7 +15,7 @@ import { NetworkService } from '../../core/services/network.service';
     @if (!network.online()) {
       <div class="banner" role="status">
         <ion-icon name="cloud-offline-outline" />
-        Sin conexión · usando datos guardados
+        Sin conexión · mostrando datos guardados
       </div>
     }
   `,
@@ -42,6 +44,8 @@ import { NetworkService } from '../../core/services/network.service';
 export class ConnectionStatusComponent {
   readonly network = inject(NetworkService);
   private exercises = inject(ExerciseService);
+  private routines = inject(RoutineService);
+  private workouts = inject(WorkoutService);
   private toasts = inject(ToastController);
   private wasOnline = true;
 
@@ -57,11 +61,15 @@ export class ConnectionStatusComponent {
 
   private async onChange(online: boolean): Promise<void> {
     if (!online) {
-      await this.toast('Sin conexión. Puedes seguir usando la app; tus cambios se guardan en el teléfono.');
+      await this.toast('Sin conexión. Se muestran los datos guardados en el teléfono.');
       return;
     }
-    const updated = await this.exercises.refresh();
-    await this.toast(updated ? 'Conexión restablecida. Catálogo actualizado.' : 'Conexión restablecida.');
+    const [, routinesOk] = await Promise.all([
+      this.exercises.refresh(),
+      this.routines.refresh(),
+      this.workouts.refresh(),
+    ]);
+    await this.toast(routinesOk ? 'Conexión restablecida. Datos actualizados del servidor.' : 'Conexión restablecida.');
   }
 
   private async toast(message: string): Promise<void> {

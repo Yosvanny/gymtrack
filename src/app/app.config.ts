@@ -36,9 +36,10 @@ export const appConfig: ApplicationConfig = {
       const workouts = inject(WorkoutService);
       const exercises = inject(ExerciseService);
       await network.init();
-      await Promise.all([routines.load(), workouts.load(), exercises.loadCache()]);
-      // El catálogo se actualiza en segundo plano: la app no espera a internet para abrir.
-      void exercises.refresh();
+      // Primero lo guardado en el teléfono, para que la app abra al instante...
+      await Promise.all([routines.loadCache(), workouts.loadCache(), exercises.loadCache()]);
+      // ...y después se consulta la API en segundo plano.
+      void Promise.all([exercises.refresh(), routines.refresh(), workouts.refresh()]);
     }),
   ],
 };

@@ -219,3 +219,29 @@ El modelo de datos se revisó con IA desde la sección 1 (prompt 1). Esa revisi�
 | Componente `IntroVideoComponent` que se quita solo a los 5 segundos o al tocarlo | **Aceptado** | Cumple lo pedido sin estorbar el uso de la app. |
 | Mostrarlo solo una vez por apertura de la app | **Aceptado** | Si saliera cada vez que se regresa a Inicio, sería molesto. |
 | Si el navegador bloquea el sonido, reproducir sin sonido | **Aceptado** | Los navegadores no dejan reproducir con sonido sin un toque previo. |
+
+## Subsección 2: Consumo de API REST desde Ionic
+
+### Prompt 1: Construir la API y conectar la app
+
+**Fecha:** 1 de diciembre de 2026
+
+**Prompt:**
+
+> 2.- Consumo de API REST desde Ionic. Conectar la aplicación Ionic con una API REST. Entregarán: Petición GET. Petición POST. PUT/PATCH. DELETE. Servicios Angular. Manejo de respuestas y errores. Loading durante las solicitudes. Capturas o video del funcionamiento. Código subido a Git.
+>
+> Ahora la 2.
+
+**Respuesta de la IA:** Construyó la API en `server/` con los endpoints diseñados en la subsección 1, la probó con curl (respuestas 200, 201, 204, 400 y 404), conectó los servicios de la app a `GymApiService`, agregó "Cargando…" y mensajes en cada operación y probó el flujo completo en el navegador, incluido el caso con el servidor apagado.
+
+| Propuesta o código | Decisión | Motivo |
+| --- | --- | --- |
+| API en JavaScript (no TypeScript) dentro de `server/` | **Aceptado** | Se ejecuta con `node` sin paso de compilación; más rápido de modificar en el examen. |
+| SQLite con `node:sqlite` en lugar de `better-sqlite3` | **Aceptado** | No requiere compilar módulos nativos en Windows. |
+| La API como fuente de verdad y Preferences como caché | **Aceptado** | La app abre con datos aunque la API tarde o no responda. |
+| Quitar la lógica de "revertir si falla el guardado" de la sección 4 | **Modificado** | Ahora la operación solo se aplica en pantalla cuando la API responde bien, así que no hay nada que revertir. La cola sin conexión llega en la subsección 3. |
+| PATCH al tocar el nombre de la rutina | **Aceptado** | Un caso real de "cambiar un solo campo" que justifica PATCH frente a PUT. |
+| `UiFeedbackService` para el "Cargando…" y los mensajes | **Aceptado** | Evita repetir el mismo código en cada página. |
+| Variable `DELAY_MS` en el servidor | **Aceptado** | Permite ver las pantallas de carga en capturas y en el video. |
+| `androidScheme: 'http'` y `cleartext: true` en Capacitor | **Aceptado** | Android bloquea peticiones `http://` desde una app servida por `https://`; solo para desarrollo. |
+| Catálogo de ejercicios desde GitHub (sección 4) | **Modificado** | Ahora se pide a `GET /api/exercises`; se conserva la misma caché. |

@@ -19,7 +19,7 @@
 
 <ion-content class="ion-padding">
   @if (routine(); as r) {
-    <h1 class="title">{{ r.name }}</h1>
+    <h1 class="title" (click)="rename()">{{ r.name }} <ion-icon name="pencil" class="rename-icon" aria-label="Cambiar nombre" /></h1>
     <span class="chip">{{ r.muscleGroup }} · {{ r.level }}</span>
     <p class="muted">{{ r.description }}</p>
 

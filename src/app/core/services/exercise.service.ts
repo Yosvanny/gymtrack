@@ -1,15 +1,13 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { GymApiService } from '../api/gym-api.service';
 import { MOCK_EXERCISES } from '../data/mock-data';
 import { Exercise } from '../models';
 import { NetworkService } from './network.service';
 import { StorageService } from './storage.service';
 
-/** Catálogo publicado en el repositorio del proyecto. */
-const CATALOG_URL = 'https://raw.githubusercontent.com/Yosvanny/gymtrack/main/public/api/exercises.json';
 const CACHE_KEY = 'gymtrack.exercises.cache';
-const TIMEOUT_MS = 6000;
 
-export type CatalogSource = 'internet' | 'caché' | 'incluido en la app';
+export type CatalogSource = 'servidor' | 'caché' | 'incluido en la app';
 
 interface CatalogCache {
   savedAt: string;
@@ -19,13 +17,14 @@ interface CatalogCache {
 /**
  * Catálogo de ejercicios con estrategia de caché:
  * 1. Al abrir la app se muestra lo que haya en caché (o el catálogo incluido en la app).
- * 2. Si hay conexión, se descarga el catálogo de internet y se actualiza la caché.
+ * 2. Si hay conexión, se pide el catálogo a la API (GET /api/exercises) y se actualiza la caché.
  * 3. Si la descarga falla, la app sigue funcionando con la última versión guardada.
  */
 @Injectable({ providedIn: 'root' })
 export class ExerciseService {
   private storage = inject(StorageService);
   private network = inject(NetworkService);
+  private api = inject(GymApiService);
 
   private readonly _exercises = signal<Exercise[]>(MOCK_EXERCISES);
   readonly exercises = computed(() => [...this._exercises()].sort((a, b) => a.name.localeCompare(b.name)));
@@ -52,27 +51,19 @@ export class ExerciseService {
     }
     this.loading.set(true);
     try {
-      const response = await fetch(CATALOG_URL, { signal: AbortSignal.timeout(TIMEOUT_MS), cache: 'no-store' });
-      if (!response.ok) throw new Error(`El servidor respondió ${response.status}.`);
-      const body = (await response.json()) as { exercises: Exercise[] };
-      if (!this.isValid(body.exercises)) throw new Error('El catálogo recibido no tiene el formato esperado.');
+      const exercises = await this.api.getExercises();
+      if (!this.isValid(exercises)) throw new Error('El catálogo recibido no tiene el formato esperado.');
 
-      const cache: CatalogCache = { savedAt: new Date().toISOString(), exercises: body.exercises };
-      this._exercises.set(cache.exercises);
-      this.source.set('internet');
+      const cache: CatalogCache = { savedAt: new Date().toISOString(), exercises };
+      this._exercises.set(exercises);
+      this.source.set('servidor');
       this.updatedAt.set(cache.savedAt);
       this.lastError.set(null);
       await this.storage.set(CACHE_KEY, cache);
       return true;
     } catch (error) {
-      const message =
-        error instanceof DOMException && error.name === 'TimeoutError'
-          ? 'El servidor tardó demasiado en responder.'
-          : error instanceof TypeError
-            ? 'No se pudo conectar con el servidor.'
-            : (error as Error).message;
       console.warn('No se pudo actualizar el catálogo', error);
-      this.lastError.set(message);
+      this.lastError.set((error as Error).message);
       return false;
     } finally {
       this.loading.set(false);

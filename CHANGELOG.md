@@ -1,5 +1,14 @@
 # Cambios
 
+## Unidad II · 2: consumo de la API REST
+
+- API REST en `server/` (Express + SQLite) con todos los endpoints de `docs/api.md`.
+- La app usa la API: GET al abrir y al deslizar, POST al crear, PUT al editar, PATCH al renombrar y DELETE al eliminar.
+- Entrenamientos y catálogo de ejercicios también vienen de la API.
+- `UiFeedbackService`: "Cargando…" en cada petición y mensajes de resultado o error.
+- Estado del servidor en Mis rutinas y caché local cuando la API no responde.
+- Android configurado con `androidScheme: 'http'` y `cleartext` para conectarse a la API local.
+
 ## Unidad II · 1: diseño cliente-servidor
 
 - Documentación de la API en `docs/api.md` (endpoints, métodos, JSON, errores y base de datos).

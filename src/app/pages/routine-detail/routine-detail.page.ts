@@ -12,13 +12,13 @@ import {
   IonTitle,
   IonToolbar,
   NavController,
-  ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { createOutline, play, trashOutline } from 'ionicons/icons';
+import { createOutline, pencil, play, trashOutline } from 'ionicons/icons';
 import { Exercise } from '../../core/models';
 import { ExerciseService } from '../../core/services/exercise.service';
 import { RoutineService } from '../../core/services/routine.service';
+import { UiFeedbackService } from '../../core/ui-feedback.service';
 
 @Component({
   selector: 'app-routine-detail',
@@ -30,8 +30,8 @@ export class RoutineDetailPage {
   private routineService = inject(RoutineService);
   private exerciseService = inject(ExerciseService);
   private alertController = inject(AlertController);
-  private toastController = inject(ToastController);
   private navController = inject(NavController);
+  private ui = inject(UiFeedbackService);
 
   id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
 
@@ -40,7 +40,7 @@ export class RoutineDetailPage {
   totalSets = computed(() => this.routine()?.exercises.reduce((sum, e) => sum + e.sets, 0) ?? 0);
 
   constructor() {
-    addIcons({ play, createOutline, trashOutline });
+    addIcons({ play, createOutline, trashOutline, pencil });
   }
 
   exercise(id: number): Exercise | undefined {
@@ -59,22 +59,36 @@ export class RoutineDetailPage {
     await alert.present();
   }
 
+  // DELETE /api/routines/:id
   private async delete(): Promise<void> {
-    try {
-      await this.routineService.delete(this.id);
-      await this.showToast('Rutina eliminada.');
-      this.navController.navigateBack('/tabs/routines');
-    } catch (error) {
-      await this.showToast((error as Error).message);
-    }
+    const done = await this.ui.run(
+      'Eliminando rutina…',
+      () => this.routineService.delete(this.id).then(() => true),
+      'Rutina eliminada.',
+    );
+    if (done) this.navController.navigateBack('/tabs/routines');
+  }
+
+  // PATCH /api/routines/:id: cambia solo el nombre
+  async rename(): Promise<void> {
+    const alert = await this.alertController.create({
+      header: 'Cambiar nombre',
+      inputs: [{ name: 'name', type: 'text', value: this.routine()?.name, attributes: { maxlength: 40 } }],
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Guardar',
+          handler: (values: { name: string }) => {
+            void this.ui.run('Guardando nombre…', () => this.routineService.rename(this.id, values.name), 'Nombre actualizado.');
+          },
+        },
+      ],
+    });
+    await alert.present();
   }
 
   startWorkout(): void {
     this.navController.navigateForward(['/tabs/routines', this.id, 'workout']);
   }
 
-  private async showToast(message: string): Promise<void> {
-    const toast = await this.toastController.create({ message, duration: 2000, position: 'top' });
-    await toast.present();
-  }
 }

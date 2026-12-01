@@ -192,10 +192,28 @@ Los problemas encontrados durante el desarrollo están en [docs/bitacora-problem
 
 ## Unidad II: arquitectura cliente-servidor
 
-La app pasa a ser un cliente de una API REST (Node.js + Express + SQLite). La documentación completa de endpoints, métodos HTTP, modelo JSON y base de datos está en [docs/api.md](docs/api.md).
+La app es cliente de una API REST propia (Node.js + Express + SQLite) que está en la carpeta [`server/`](server/README.md). La documentación de endpoints, métodos HTTP, modelo JSON y base de datos está en [docs/api.md](docs/api.md).
 
-- `src/environments/environment.ts`: URL de la API (`localhost`, `10.0.2.2` para el emulador o la IP de la PC para un teléfono).
+**Para correr todo** (dos terminales):
+
+```bash
+npm run api        # terminal 1: API en http://localhost:3000/api
+ionic serve        # terminal 2: la app
+```
+
+| Operación en la app | Petición |
+| --- | --- |
+| Abrir Mis rutinas o deslizar hacia abajo | `GET /api/routines` |
+| Crear rutina | `POST /api/routines` |
+| Guardar el formulario de edición | `PUT /api/routines/:id` |
+| Tocar el nombre en el detalle para renombrar | `PATCH /api/routines/:id` |
+| Eliminar rutina | `DELETE /api/routines/:id` |
+| Terminar un entrenamiento | `POST /api/sessions` |
+
+- `src/environments/environment.ts`: URL de la API para el navegador (`localhost`) y para Android (`10.0.2.2` en el emulador o la IP de la PC en un teléfono).
 - `src/app/core/api/gym-api.service.ts`: un método por endpoint, con límite de tiempo y errores convertidos a `ApiError`.
+- `src/app/core/ui-feedback.service.ts`: muestra "Cargando…" durante cada petición y un mensaje con el resultado o el error.
+- Si la API no responde, la app muestra los datos guardados en el teléfono y avisa del error.
 
 ## Video de bienvenida
 
@@ -221,7 +239,7 @@ Al abrir la app se muestra un video corto que se quita solo a los 5 segundos (o 
 - [x] Sección 4: operación offline y manejo de errores
 - [x] Versión 1.0: APK, video y bitácora final
 - [x] Unidad II · 1: diseño de arquitectura cliente-servidor
-- [ ] Unidad II · 2: consumo de la API REST
+- [x] Unidad II · 2: consumo de la API REST
 - [ ] Unidad II · 3: sincronización local-remota
 - [ ] Unidad II · 4: elemento multimedia
 - [ ] Versión 2.0

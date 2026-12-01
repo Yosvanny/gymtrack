@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
 import { Observable, firstValueFrom, timeout } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Exercise, Routine, RoutineData, WorkoutSession } from '../models';
@@ -13,7 +14,8 @@ import { toApiError } from './api-error';
 @Injectable({ providedIn: 'root' })
 export class GymApiService {
   private http = inject(HttpClient);
-  private readonly base = environment.apiUrl;
+  /** En Android se usa nativeApiUrl porque "localhost" sería el propio teléfono. */
+  private readonly base = Capacitor.isNativePlatform() ? environment.nativeApiUrl : environment.apiUrl;
 
   // ---------- Salud ----------
   health(): Promise<{ status: string }> {

@@ -1,35 +1,40 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { MOCK_ROUTINES } from '../data/mock-data';
+import { ApiError } from '../api/api-error';
+import { GymApiService } from '../api/gym-api.service';
 import { Routine, RoutineData } from '../models';
 import { StorageService } from './storage.service';
 
-const STORAGE_KEY = 'gymtrack.routines';
+const CACHE_KEY = 'gymtrack.routines';
 
 /**
- * Acceso a datos de rutinas con operaciones CRUD persistentes.
- * La lista vive en un signal para que la interfaz se actualice sola,
- * y cada cambio se guarda en almacenamiento local.
+ * Rutinas: la API es la fuente de verdad y el teléfono guarda una copia (caché)
+ * para mostrar algo al instante y cuando no hay conexión.
+ *   GET    → refresh()
+ *   POST   → create()
+ *   PUT    → update()
+ *   PATCH  → rename()
+ *   DELETE → delete()
  */
 @Injectable({ providedIn: 'root' })
 export class RoutineService {
+  private api = inject(GymApiService);
   private storage = inject(StorageService);
   private readonly _routines = signal<Routine[]>([]);
 
-  /** Lista de rutinas de solo lectura; las páginas se actualizan solas cuando cambia. */
   readonly routines = this._routines.asReadonly();
+  /** true mientras se consulta la API. */
+  readonly loading = signal(false);
+  /** Fecha de la última consulta correcta a la API. */
+  readonly lastSync = signal<string | null>(null);
+  /** Mensaje del último error al consultar la API (null si todo bien). */
+  readonly lastError = signal<string | null>(null);
 
-  /** Se ejecuta una vez al abrir la app. La primera vez guarda las rutinas de ejemplo. */
-  async load(): Promise<void> {
-    const saved = await this.storage.get<Routine[]>(STORAGE_KEY);
-    if (saved) {
-      this._routines.set(saved);
-    } else {
-      this._routines.set(structuredClone(MOCK_ROUTINES));
-      await this.save();
-    }
+  /** Muestra lo guardado en el teléfono mientras llega la respuesta de la API. */
+  async loadCache(): Promise<void> {
+    const cached = await this.storage.get<Routine[]>(CACHE_KEY);
+    if (cached) this._routines.set(cached);
   }
 
-  // READ
   getAll(): Routine[] {
     return this._routines();
   }
@@ -38,56 +43,76 @@ export class RoutineService {
     return this._routines().find((r) => r.id === id);
   }
 
-  // CREATE
-  async create(data: RoutineData): Promise<Routine> {
-    this.validate(data);
-    const routine: Routine = { ...structuredClone(data), id: this.nextId() };
-    await this.commit([...this._routines(), routine]);
-    return routine;
+  // GET /api/routines
+  async refresh(): Promise<boolean> {
+    this.loading.set(true);
+    try {
+      this._routines.set(await this.api.getRoutines());
+      this.lastSync.set(new Date().toISOString());
+      this.lastError.set(null);
+      await this.saveCache();
+      return true;
+    } catch (error) {
+      this.lastError.set((error as Error).message);
+      return false;
+    } finally {
+      this.loading.set(false);
+    }
   }
 
-  // UPDATE
+  // POST /api/routines
+  async create(data: RoutineData): Promise<Routine> {
+    this.validate(data);
+    const created = await this.api.createRoutine(data);
+    this._routines.update((list) => [...list, created]);
+    await this.saveCache();
+    return created;
+  }
+
+  // PUT /api/routines/:id
   async update(id: number, data: RoutineData): Promise<Routine> {
     this.validate(data);
-    if (!this.getById(id)) {
-      throw new Error('La rutina que intentas editar ya no existe.');
-    }
-    const updated: Routine = { ...structuredClone(data), id };
-    await this.commit(this._routines().map((r) => (r.id === id ? updated : r)));
+    const updated = await this.api.replaceRoutine(id, data);
+    this.replaceLocal(updated);
+    await this.saveCache();
     return updated;
   }
 
-  // DELETE
+  // PATCH /api/routines/:id
+  async rename(id: number, name: string): Promise<Routine> {
+    if (!name.trim()) throw new Error('La rutina necesita un nombre.');
+    const updated = await this.api.patchRoutine(id, { name: name.trim() });
+    this.replaceLocal(updated);
+    await this.saveCache();
+    return updated;
+  }
+
+  // DELETE /api/routines/:id
   async delete(id: number): Promise<void> {
-    if (!this.getById(id)) {
-      throw new Error('La rutina que intentas eliminar ya no existe.');
-    }
-    await this.commit(this._routines().filter((r) => r.id !== id));
-  }
-
-  /**
-   * Aplica el cambio en pantalla y lo guarda. Si el guardado falla,
-   * regresa la lista a como estaba para que lo que se ve coincida con lo guardado.
-   */
-  private async commit(next: Routine[]): Promise<void> {
-    const previous = this._routines();
-    this._routines.set(next);
     try {
-      await this.save();
-    } catch {
-      this._routines.set(previous);
-      throw new Error('No se pudo guardar el cambio en el dispositivo. Intenta de nuevo.');
+      await this.api.deleteRoutine(id);
+    } catch (error) {
+      // Si ya no existía en el servidor, el resultado es el mismo: se quita de la lista.
+      if (!(error instanceof ApiError && error.code === 'NOT_FOUND')) throw error;
+    }
+    this._routines.update((list) => list.filter((r) => r.id !== id));
+    await this.saveCache();
+  }
+
+  private replaceLocal(routine: Routine): void {
+    this._routines.update((list) => list.map((r) => (r.id === routine.id ? routine : r)));
+  }
+
+  /** La copia local es solo caché: si no se puede guardar, la operación en el servidor ya fue correcta. */
+  private async saveCache(): Promise<void> {
+    try {
+      await this.storage.set(CACHE_KEY, this._routines());
+    } catch (error) {
+      console.warn('No se pudo actualizar la caché de rutinas', error);
     }
   }
 
-  private async save(): Promise<void> {
-    await this.storage.set(STORAGE_KEY, this._routines());
-  }
-
-  private nextId(): number {
-    return Math.max(0, ...this._routines().map((r) => r.id)) + 1;
-  }
-
+  /** Misma validación que el servidor, para avisar antes de enviar la petición. */
   private validate(data: RoutineData): void {
     if (!data.name.trim()) throw new Error('La rutina necesita un nombre.');
     if (data.durationMin <= 0) throw new Error('La duración debe ser mayor a 0.');

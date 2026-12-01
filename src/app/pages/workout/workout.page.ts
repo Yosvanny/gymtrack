@@ -12,11 +12,11 @@ import {
   IonTitle,
   IonToolbar,
   NavController,
-  ToastController,
 } from '@ionic/angular';
 import { ExerciseService } from '../../core/services/exercise.service';
 import { RoutineService } from '../../core/services/routine.service';
 import { WorkoutService } from '../../core/services/workout.service';
+import { UiFeedbackService } from '../../core/ui-feedback.service';
 
 /** Entrenamiento en curso: cronómetro, series por marcar y registro al terminar. */
 @Component({
@@ -30,8 +30,8 @@ export class WorkoutPage implements OnDestroy {
   private exerciseService = inject(ExerciseService);
   private workoutService = inject(WorkoutService);
   private alertController = inject(AlertController);
-  private toastController = inject(ToastController);
   private navController = inject(NavController);
+  private ui = inject(UiFeedbackService);
 
   private readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
   readonly routine = this.routineService.getById(this.id);
@@ -88,25 +88,15 @@ export class WorkoutPage implements OnDestroy {
     await alert.present();
   }
 
+  // POST /api/sessions
   private async save(): Promise<void> {
-    try {
-      await this.workoutService.add(this.id, Math.round(this.secondsSinceStart() / 60));
-      const toast = await this.toastController.create({
-        message: 'Entrenamiento guardado.',
-        duration: 2000,
-        position: 'top',
-      });
-      await toast.present();
-      this.navController.navigateRoot('/tabs/home');
-    } catch {
-      const toast = await this.toastController.create({
-        message: 'No se pudo guardar el entrenamiento. Intenta de nuevo.',
-        duration: 2500,
-        position: 'top',
-        color: 'danger',
-      });
-      await toast.present();
-    }
+    const minutes = Math.round(this.secondsSinceStart() / 60);
+    const saved = await this.ui.run(
+      'Guardando entrenamiento…',
+      () => this.workoutService.add(this.id, minutes),
+      'Entrenamiento guardado.',
+    );
+    if (saved) this.navController.navigateRoot('/tabs/home');
   }
 
   private secondsSinceStart(): number {

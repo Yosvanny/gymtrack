@@ -23,6 +23,7 @@ import { addCircleOutline, closeCircle } from 'ionicons/icons';
 import { LEVELS, MUSCLE_GROUPS, RoutineData, RoutineExercise } from '../../core/models';
 import { ExerciseService } from '../../core/services/exercise.service';
 import { RoutineService } from '../../core/services/routine.service';
+import { UiFeedbackService } from '../../core/ui-feedback.service';
 
 /** Una sola página para crear (/routines/new) y editar (/routines/:id/edit) rutinas. */
 @Component({
@@ -39,6 +40,7 @@ export class RoutineFormPage {
   private fb = inject(FormBuilder);
   private routineService = inject(RoutineService);
   private toastController = inject(ToastController);
+  private ui = inject(UiFeedbackService);
   private navController = inject(NavController);
 
   readonly muscleGroups = MUSCLE_GROUPS;
@@ -108,18 +110,15 @@ export class RoutineFormPage {
       })),
     };
 
-    try {
-      if (this.editId === null) {
-        const created = await this.routineService.create(data);
-        await this.showToast('Rutina creada.');
-        this.navController.navigateBack(['/tabs/routines', created.id]);
-      } else {
-        await this.routineService.update(this.editId, data);
-        await this.showToast('Cambios guardados.');
-        this.navController.navigateBack(['/tabs/routines', this.editId]);
-      }
-    } catch (error) {
-      await this.showToast((error as Error).message);
+    if (this.editId === null) {
+      // POST /api/routines
+      const created = await this.ui.run('Guardando rutina…', () => this.routineService.create(data), 'Rutina creada.');
+      if (created) this.navController.navigateBack(['/tabs/routines', created.id]);
+    } else {
+      // PUT /api/routines/:id
+      const id = this.editId;
+      const updated = await this.ui.run('Guardando cambios…', () => this.routineService.update(id, data), 'Cambios guardados.');
+      if (updated) this.navController.navigateBack(['/tabs/routines', id]);
     }
   }
 

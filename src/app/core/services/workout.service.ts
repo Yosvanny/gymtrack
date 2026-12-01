@@ -1,13 +1,15 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { MOCK_SESSIONS, MOCK_USER } from '../data/mock-data';
+import { GymApiService } from '../api/gym-api.service';
+import { MOCK_USER } from '../data/mock-data';
 import { User, WorkoutSession } from '../models';
 import { StorageService } from './storage.service';
 
-const STORAGE_KEY = 'gymtrack.sessions';
+const CACHE_KEY = 'gymtrack.sessions';
 
-/** Usuario y entrenamientos registrados, guardados en almacenamiento local. */
+/** Entrenamientos registrados: se consultan y se crean en la API, con copia local. */
 @Injectable({ providedIn: 'root' })
 export class WorkoutService {
+  private api = inject(GymApiService);
   private storage = inject(StorageService);
   private readonly _sessions = signal<WorkoutSession[]>([]);
 
@@ -16,41 +18,44 @@ export class WorkoutService {
     [...this._sessions()].sort((a, b) => b.date.localeCompare(a.date)),
   );
 
-  async load(): Promise<void> {
-    const saved = await this.storage.get<WorkoutSession[]>(STORAGE_KEY);
-    if (saved) {
-      this._sessions.set(saved);
-    } else {
-      this._sessions.set(structuredClone(MOCK_SESSIONS));
-      await this.save();
-    }
+  async loadCache(): Promise<void> {
+    const cached = await this.storage.get<WorkoutSession[]>(CACHE_KEY);
+    if (cached) this._sessions.set(cached);
   }
 
   getUser(): User {
     return MOCK_USER;
   }
 
-  /** Registra un entrenamiento terminado. */
+  // GET /api/sessions
+  async refresh(): Promise<boolean> {
+    try {
+      this._sessions.set(await this.api.getSessions());
+      await this.saveCache();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  // POST /api/sessions
   async add(routineId: number, durationMin: number): Promise<WorkoutSession> {
-    const session: WorkoutSession = {
-      id: Math.max(0, ...this._sessions().map((s) => s.id)) + 1,
+    const created = await this.api.createSession({
       routineId,
       date: new Date().toISOString(),
       durationMin: Math.max(1, durationMin),
       completed: true,
-    };
-    const previous = this._sessions();
-    this._sessions.set([...previous, session]);
-    try {
-      await this.save();
-    } catch {
-      this._sessions.set(previous);
-      throw new Error('No se pudo guardar el entrenamiento en el dispositivo.');
-    }
-    return session;
+    });
+    this._sessions.update((list) => [...list, created]);
+    await this.saveCache();
+    return created;
   }
 
-  private async save(): Promise<void> {
-    await this.storage.set(STORAGE_KEY, this._sessions());
+  private async saveCache(): Promise<void> {
+    try {
+      await this.storage.set(CACHE_KEY, this._sessions());
+    } catch (error) {
+      console.warn('No se pudo actualizar la caché de entrenamientos', error);
+    }
   }
 }

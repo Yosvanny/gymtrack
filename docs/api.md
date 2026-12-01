@@ -1,6 +1,6 @@
 # API REST de GymTrack
 
-Documentación de los endpoints que consume la app móvil (Unidad II).
+Documentación de los endpoints que consume la app móvil (Unidad II). El código está en [`server/`](../server/README.md); se inicia con `npm run api` desde la raíz del proyecto.
 
 - **URL base:** `http://<servidor>:3000/api`
 - **Formato:** JSON (`Content-Type: application/json`)
