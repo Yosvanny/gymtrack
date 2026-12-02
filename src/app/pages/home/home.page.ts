@@ -3,7 +3,9 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonButton, IonContent, IonIcon, IonSpinner, ToastController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { barbell, cloudDoneOutline, cloudOfflineOutline, flame, refresh, timeOutline, trophy } from 'ionicons/icons';
+import { barbell, batteryDead, cloudDoneOutline, cloudOfflineOutline, flame, location, refresh, timeOutline, trophy } from 'ionicons/icons';
+import { ContextService } from '../../core/context/context.service';
+import { LocationService } from '../../core/services/location.service';
 import { ExerciseService } from '../../core/services/exercise.service';
 import { NetworkService } from '../../core/services/network.service';
 import { RoutineService } from '../../core/services/routine.service';
@@ -23,6 +25,8 @@ export class HomePage {
   private toastController = inject(ToastController);
   readonly catalog = inject(ExerciseService);
   readonly network = inject(NetworkService);
+  readonly context = inject(ContextService);
+  readonly location = inject(LocationService);
 
   user = this.workoutService.getUser();
   routines = this.routineService.routines;
@@ -38,7 +42,7 @@ export class HomePage {
   });
 
   constructor() {
-    addIcons({ barbell, flame, timeOutline, trophy, cloudDoneOutline, cloudOfflineOutline, refresh });
+    addIcons({ barbell, batteryDead, location, flame, timeOutline, trophy, cloudDoneOutline, cloudOfflineOutline, refresh });
   }
 
   async updateCatalog(): Promise<void> {

@@ -1,0 +1,187 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Gym</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="view()" (ionChange)="view.set($any($event.detail.value))">
+      <ion-segment-button value="location"><ion-label>Ubicación</ion-label></ion-segment-button>
+      <ion-segment-button value="sensor"><ion-label>Sensor</ion-label></ion-segment-button>
+      <ion-segment-button value="context"><ion-label>Contexto</ion-label></ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- ================= UBICACIÓN ================= -->
+  @if (view() === 'location') {
+    <div class="gt-card">
+      <div class="card-head">
+        <ion-icon name="location" />
+        <strong>Mi ubicación</strong>
+        <span class="chip perm" [class.ok]="location.permission() === 'granted'" [class.bad]="location.permission() === 'denied'">
+          Permiso: {{ location.permission() === 'granted' ? 'concedido' : location.permission() === 'denied' ? 'rechazado' : 'sin pedir' }}
+        </span>
+      </div>
+
+      @if (location.position(); as p) {
+        <div class="coords">
+          <div><span class="muted">Latitud</span><strong>{{ p.latitude | number: '1.5-5' }}</strong></div>
+          <div><span class="muted">Longitud</span><strong>{{ p.longitude | number: '1.5-5' }}</strong></div>
+          <div><span class="muted">Precisión</span><strong>± {{ p.accuracy | number: '1.0-0' }} m</strong></div>
+          <div><span class="muted">Actualizada</span><strong>{{ p.timestamp | date: 'HH:mm:ss' }}</strong></div>
+        </div>
+      } @else {
+        <p class="muted">Toca el botón para obtener tu latitud y longitud. El permiso solo se pide en este momento.</p>
+      }
+
+      @if (location.error(); as error) {
+        <div class="error-box" role="alert">
+          <ion-icon name="warning" />
+          <span>{{ error }}</span>
+        </div>
+      }
+
+      <div class="actions">
+        <ion-button (click)="locate()" [disabled]="location.locating()">
+          @if (location.locating()) { <ion-spinner name="crescent" slot="start" /> } @else { <ion-icon slot="start" name="locate" /> }
+          {{ location.position() ? 'Actualizar' : 'Obtener mi ubicación' }}
+        </ion-button>
+        @if (mapsUrl(); as url) {
+          <ion-button fill="outline" [href]="url" target="_blank"><ion-icon slot="start" name="map-outline" /> Ver en mapa</ion-button>
+        }
+      </div>
+    </div>
+
+    <div class="gt-card">
+      <div class="card-head">
+        <ion-icon name="navigate" />
+        <strong>Mi gimnasio</strong>
+      </div>
+      @if (location.gym(); as gym) {
+        <h2 class="gym-name">{{ gym.name }}</h2>
+        @if (distanceText(); as d) {
+          <p class="distance" [class.inside]="location.inGym()">
+            A {{ d }} · {{ location.inGym() ? 'Estás dentro de la zona' : 'Fuera de la zona' }} ({{ gym.radius }} m)
+          </p>
+        } @else {
+          <p class="muted">Obtén tu ubicación para calcular la distancia.</p>
+        }
+        <div class="actions">
+          <ion-button fill="outline" (click)="saveGym()" [disabled]="!location.position()">Usar mi ubicación actual</ion-button>
+          <ion-button fill="clear" color="danger" (click)="clearGym()" aria-label="Quitar gimnasio"><ion-icon slot="icon-only" name="trash-outline" /></ion-button>
+        </div>
+      } @else {
+        <p class="muted">Guarda dónde entrenas. Cuando estés a menos de {{ radius }} m, la app cambia su comportamiento (ver Contexto).</p>
+        <ion-button expand="block" (click)="saveGym()" [disabled]="!location.position()">Guardar mi ubicación como mi gimnasio</ion-button>
+      }
+    </div>
+  }
+
+  <!-- ================= SENSOR ================= -->
+  @if (view() === 'sensor') {
+    <div class="gt-card">
+      <div class="card-head">
+        <ion-icon name="phone-portrait-outline" />
+        <strong>Acelerómetro</strong>
+        <span class="chip" [class.ok]="motion.status() === 'on'">{{ motion.status() === 'on' ? 'Leyendo' : motion.status() === 'waiting' ? 'Esperando…' : 'Apagado' }}</span>
+      </div>
+
+      @if (motion.reading(); as r) {
+        <div class="axes">
+          <div><span class="muted">X</span><strong>{{ r.x | number: '1.2-2' }}</strong></div>
+          <div><span class="muted">Y</span><strong>{{ r.y | number: '1.2-2' }}</strong></div>
+          <div><span class="muted">Z</span><strong>{{ r.z | number: '1.2-2' }}</strong></div>
+          <div><span class="muted">Total</span><strong>{{ motion.magnitude() | number: '1.2-2' }}</strong></div>
+        </div>
+        <svg class="spark" viewBox="0 0 300 60" preserveAspectRatio="none" aria-label="Gráfica de la aceleración total">
+          <line x1="0" x2="300" [attr.y1]="60 - (9.81 / 30) * 60" [attr.y2]="60 - (9.81 / 30) * 60" class="gravity" />
+          <polyline [attr.points]="sparkline()" />
+        </svg>
+        <p class="muted small">Valores en m/s². La línea punteada es la gravedad (9.81).</p>
+      }
+
+      @if (['unavailable', 'denied', 'paused'].includes(motion.status())) {
+        <div class="error-box" role="alert"><ion-icon name="warning" /><span>{{ motionText[motion.status()] }}</span></div>
+      }
+
+      <ion-button expand="block" (click)="toggleMotion()" [disabled]="context.decisions().powerSaving">
+        <ion-icon slot="start" [name]="['on', 'waiting'].includes(motion.status()) ? 'pause' : 'play'" />
+        {{ ['on', 'waiting'].includes(motion.status()) ? 'Detener sensor' : 'Iniciar sensor' }}
+      </ion-button>
+    </div>
+
+    <div class="gt-card reps">
+      <span class="muted">Repeticiones detectadas</span>
+      <strong class="reps-count">{{ motion.reps() }}</strong>
+      <p class="muted small">Sostén el teléfono y haz un curl: cada movimiento fuerte cuenta una repetición y el teléfono vibra.</p>
+      <ion-button fill="outline" size="small" (click)="motion.resetReps()"><ion-icon slot="start" name="refresh" /> Reiniciar</ion-button>
+    </div>
+
+    <div class="gt-card">
+      <div class="card-head">
+        <ion-icon name="battery-half" />
+        <strong>Batería</strong>
+      </div>
+      @if (battery.level() !== null) {
+        <p>{{ battery.level() | percent }} · {{ battery.charging() ? 'cargando' : 'sin cargar' }}</p>
+      } @else {
+        <p class="muted">Este dispositivo no informa el nivel de batería.</p>
+      }
+    </div>
+
+    <p class="muted small explain">
+      <strong>¿Qué se lee?</strong> El evento <code>accel</code> de Capacitor Motion entrega la aceleración del teléfono en tres ejes,
+      incluyendo la gravedad. En reposo el total es cercano a 9.81 m/s²; al moverlo con fuerza se aleja de ese valor y eso se usa para
+      contar repeticiones.
+    </p>
+  }
+
+  <!-- ================= CONTEXTO ================= -->
+  @if (view() === 'context') {
+    <h3 class="section-title">Variables de contexto</h3>
+    <div class="vars">
+      <div class="gt-card var">
+        <span class="muted">Ubicación</span>
+        <strong>{{ context.context().inGym === null ? 'Sin datos' : context.context().inGym ? 'En el gimnasio' : 'Fuera del gimnasio' }}</strong>
+      </div>
+      <div class="gt-card var">
+        <span class="muted">Conexión</span>
+        <strong>{{ context.context().online ? 'En línea' : 'Sin conexión' }}</strong>
+      </div>
+      <div class="gt-card var">
+        <span class="muted">Batería</span>
+        <strong>{{ context.context().batteryLevel === null ? 'Sin datos' : (context.context().batteryLevel | percent) }}</strong>
+      </div>
+    </div>
+
+    <h3 class="section-title">Reglas</h3>
+    @for (rule of rules; track rule.id) {
+      @let active = context.decisions().active.includes(rule.id);
+      <div class="gt-card rule" [class.active]="active">
+        <ion-icon [name]="active ? 'checkmark-circle' : 'close-circle'" />
+        <div>
+          <strong>{{ rule.id }} · {{ rule.name }}</strong>
+          <p class="muted small">Si: {{ rule.condition }}</p>
+          <p class="small">{{ rule.effect }}</p>
+        </div>
+      </div>
+    }
+
+    <h3 class="section-title">Asistencia</h3>
+    <div class="gt-card">
+      <ion-button expand="block" (click)="checkIn()" [disabled]="!context.decisions().checkIn">
+        <ion-icon slot="start" name="checkmark-circle" /> Registrar asistencia
+      </ion-button>
+      @if (context.decisions().checkInBlockedReason; as reason) {
+        <p class="muted small center">{{ reason }}</p>
+      }
+      @if (checkins(); as list) {
+        @for (c of list.slice(0, 5); track c.id) {
+          <div class="checkin"><span>{{ c.date | date: 'EEE d MMM, HH:mm' }}</span><span class="muted">a {{ c.distanceM }} m</span></div>
+        } @empty {
+          <p class="muted small center">Aún no hay asistencias registradas.</p>
+        }
+      }
+    </div>
+  }
+</ion-content>

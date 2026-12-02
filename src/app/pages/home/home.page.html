@@ -1,12 +1,30 @@
 <!-- Video de bienvenida: archivo en public/media/meme.mp4, se quita solo a los 5 segundos -->
-<app-intro-video src="media/meme.mp4" [seconds]="5" />
+@if (!context.decisions().powerSaving) {
+  <app-intro-video src="media/meme.mp4" [seconds]="5" />
+}
 
 <ion-content class="ion-padding">
   <header class="greeting">
     <p class="muted">Bienvenido de nuevo</p>
     <h1>Hola, {{ user.name }}</h1>
     <app-sync-status />
+    <!-- R3: ahorro de batería -->
+    @if (context.decisions().powerSaving) {
+      <span class="chip saving"><ion-icon name="battery-dead" /> Ahorro de batería: sensor y video pausados</span>
+    }
   </header>
+
+  <!-- R2: modo gimnasio -->
+  @if (context.decisions().gymMode) {
+    <section class="gym-mode">
+      <ion-icon name="location" />
+      <div>
+        <strong>Estás en {{ location.gym()?.name }}</strong>
+        <span>{{ context.decisions().checkIn ? 'Registra tu asistencia y empieza a entrenar.' : 'Sin conexión: tu entrenamiento se guardará y se enviará después.' }}</span>
+      </div>
+      <ion-button size="small" routerLink="/tabs/gym">Asistencia</ion-button>
+    </section>
+  }
 
   <!-- Rutina del día -->
   @if (todayRoutine(); as todayRoutine) {

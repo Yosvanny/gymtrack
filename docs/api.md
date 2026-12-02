@@ -30,6 +30,8 @@ Documentación de los endpoints que consume la app móvil (Unidad II). El códig
 | GET | `/api/sessions` | Entrenamientos registrados. Acepta `?updatedSince=<fecha>` | `200` |
 | POST | `/api/sessions` | Registra un entrenamiento | `201` / `400` |
 | DELETE | `/api/sessions/:id` | Elimina un entrenamiento | `204` / `404` |
+| GET | `/api/checkins` | Últimas 20 asistencias al gimnasio | `200` |
+| POST | `/api/checkins` | Registra una asistencia (regla R1: en el gimnasio y con conexión) | `201` / `400` |
 
 ## Métodos HTTP
 
@@ -104,6 +106,20 @@ Cuerpo de `PATCH /api/routines/:id`:
 }
 ```
 
+### Asistencia (`Checkin`)
+
+Cuerpo de `POST /api/checkins` (la fecha la pone el servidor):
+
+```json
+{ "latitude": 24.02415, "longitude": -104.66485, "distanceM": 35 }
+```
+
+Respuesta:
+
+```json
+{ "id": 1, "date": "2026-12-01T23:07:34.737Z", "latitude": 24.02415, "longitude": -104.66485, "distanceM": 35 }
+```
+
 ### Errores
 
 Todas las respuestas de error usan el mismo formato:
@@ -146,6 +162,8 @@ curl http://localhost:3000/api/routines/999                                     
 
 Cada petición aparece en la terminal de la API con su código y tiempo, por ejemplo `POST   /api/routines → 201 (4 ms)`.
 
+Las pruebas automáticas de todos estos endpoints están en `server/test/api.test.js` (`npm run test:api`).
+
 ## Base de datos (SQLite)
 
 ![Modelo de la base de datos](diagrama-base-de-datos.png)
@@ -156,6 +174,7 @@ Cada petición aparece en la terminal de la API con su código y tiempo, por eje
 | `routines` | `id`, `name`, `description`, `muscle_group`, `level`, `duration_min`, `updated_at` |
 | `routine_exercises` | `routine_id`, `position`, `exercise_id`, `sets`, `repetitions`, `weight`, `rest_sec` |
 | `workout_sessions` | `id`, `routine_id`, `date`, `duration_min`, `completed`, `updated_at` |
+| `checkins` | `id`, `date`, `latitude`, `longitude`, `distance_m` |
 
 - `routine_exercises` relaciona rutinas y ejercicios (muchos a muchos) y guarda la configuración de cada ejercicio dentro de la rutina.
 - Al eliminar una rutina se eliminan sus filas de `routine_exercises` (`ON DELETE CASCADE`).

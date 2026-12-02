@@ -1,6 +1,6 @@
 {
   "name": "gymtrack-api",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "API REST de GymTrack (Express + SQLite)",
   "type": "module",
   "private": true,
@@ -10,7 +10,8 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "reset-db": "node src/reset-db.js"
+    "reset-db": "node src/reset-db.js",
+    "test": "node --test \"test/*.test.js\""
   },
   "dependencies": {
     "cors": "^2.8.6",

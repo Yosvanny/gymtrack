@@ -327,3 +327,56 @@ El modelo de datos se revisó con IA desde la sección 1 (prompt 1). Esa revisi�
 | Dejar los ejercicios ya implementados en el código | **Descartado** | En el examen hay que hacerlos en vivo; quedan como práctica en `docs/guia-defensa.md`. |
 | Mostrar en la app el error cuando el servidor rechaza un cambio pendiente | **Descartado** | La app valida lo mismo antes de guardar, así que casi no ocurre; se documentó como registro en consola. |
 
+
+# Unidad III: Context-Aware Ionic App
+
+**Fecha:** 1 de diciembre de 2026
+
+Las cinco secciones de la unidad se pidieron en un solo mensaje. Inicio del prompt:
+
+> Ahora falta lo último, que es lo siguiente: Última sección: 1.- Geolocalización con Capacitor. Incorporar geolocalización real a la aplicación. […] 2.- Sensores del dispositivo. Investigar e implementar al menos un sensor o capacidad física disponible desde Capacitor/web APIs. […] 3.- Aplicación dependiente del contexto. Crear reglas para que el comportamiento de la aplicación cambie dependiendo del contexto. […] 4.- Integración, pruebas y auditoría del código generado por IA. […] 5.- Examen-proyecto Unidad III / proyecto final. Entrega final: Context-Aware Ionic App. […]
+>
+> El examen final se realizará en una expo explicando la app primero, cómo funciona, qué hace, etc., y al último la funcionalidad de la arquitectura y todo lo del backend. En este caso realizaré un video explicando, pero me generarás una guía para poder explicarlo.
+
+## Sección 1: Geolocalización
+
+**Proceso:** la IA revisó la API de `@capacitor/geolocation@9` en el paquete instalado (`definitions.d.ts`, `README.md`, `web.js`) antes de programar. Encontró que en el navegador `requestPermissions` no está implementado y que Android 12+ permite elegir ubicación aproximada.
+
+| Propuesta o código | Decisión | Motivo |
+| --- | --- | --- |
+| Pestaña Gym con "mi gimnasio" y distancia | **Aceptado** | Funcionalidad por ubicación relacionada con la app. |
+| Pedir el permiso al abrir la app | **Descartado** | Se pide al tocar el botón, para que se entienda para qué es. |
+| `requestPermissions` también en el navegador | **Descartado** | No está implementado en web y lanza un error. |
+| Aceptar solo ubicación precisa | **Modificado** | Android 12+ permite elegir aproximada; también se acepta. |
+| Mostrar cualquier error de `watchPosition` | **Modificado** | Daba avisos falsos; los errores pasajeros se ignoran si hay ubicación. |
+| Seguir la ubicación siempre | **Modificado** | Se pausa en segundo plano para ahorrar batería. |
+
+## Sección 2: Sensores
+
+**Proceso:** la IA investigó `@capacitor/motion@9` (en web solo escucha `devicemotion`), `@capacitor/device` (batería) y `@capacitor/haptics`. Validación: pruebas unitarias del contador, eventos simulados en el navegador y prueba sin sensor.
+
+| Propuesta o código | Decisión | Motivo |
+| --- | --- | --- |
+| Acelerómetro con contador de repeticiones | **Aceptado** | Uso real en el gimnasio. |
+| Usar la magnitud total en lugar de un eje | **Aceptado** | Funciona sin importar cómo se sostenga el teléfono. |
+| Pedir permiso de movimiento solo en iOS | **Modificado** | Chrome 158 también lo pide; en Android no se llama para evitar un rechazo sin diálogo. |
+| `void this.stop(); this.status.set('unavailable')` | **Modificado** | Error de orden asíncrono; ahora `this.stop('unavailable')`. |
+
+## Sección 3: Contexto
+
+**Proceso:** la IA propuso usar variables que la app ya medía (conexión) o que venían de la sección 1 (ubicación), y agregar la batería; escribir las reglas como funciones puras en `rules.ts`; y cuidar el estado "sin datos". Ver la sección 6 del documento U3_3.
+
+| Propuesta o código | Decisión | Motivo |
+| --- | --- | --- |
+| R1 asistencia (gimnasio + conexión) | **Aceptado** | Es el ejemplo de la consigna. |
+| R2 modo gimnasio y R3 ahorro de batería | **Aceptado** | Efectos visibles y verificables. |
+| Guardar la asistencia en la cola de pendientes | **Descartado** | La asistencia debe registrarse en el momento; la fecha la pone el servidor. |
+| Reglas dentro de los componentes | **Descartado** | Separadas en `rules.ts` para probarlas y mostrarlas en pantalla. |
+
+## Sección 4: Integración y auditoría
+
+Ver [auditoria.md](auditoria.md): 42 pruebas, 6 errores encontrados y corregidos, y el ejemplo de código incorrecto de la IA.
+
+## Sección 5: Versión 3.0
+
+**Proceso:** se subió la versión a 3.0.0, se reescribió el README como documento técnico, se agregó el diagrama de arquitectura v3 y se preparó la guía de exposición para el video.

@@ -2,7 +2,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { EXERCISES, ROUTINES, SESSIONS } from './seed.js';
 
-const DB_FILE = fileURLToPath(new URL('../gymtrack.db', import.meta.url));
+// DB_FILE=:memory: se usa en las pruebas para no tocar los datos reales.
+const DB_FILE = process.env.DB_FILE ?? fileURLToPath(new URL('../gymtrack.db', import.meta.url));
 
 /** Conexión única a la base de datos (archivo server/gymtrack.db). */
 export const db = new DatabaseSync(DB_FILE);
@@ -44,6 +45,14 @@ db.exec(`
     duration_min INTEGER NOT NULL,
     completed    INTEGER NOT NULL DEFAULT 1,
     updated_at   TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS checkins (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    date       TEXT NOT NULL,
+    latitude   REAL NOT NULL,
+    longitude  REAL NOT NULL,
+    distance_m INTEGER NOT NULL
   );
 `);
 

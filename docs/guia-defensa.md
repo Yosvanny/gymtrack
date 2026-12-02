@@ -1,6 +1,6 @@
-# Guía para la defensa de la versión 2.0
+# Guía para la defensa
 
-En el examen hay que **modificar o agregar un endpoint o un consumo en vivo**. Esta guía resume el recorrido de una petición en GymTrack y trae tres ejercicios de práctica (probados) para llegar preparado.
+En el examen hay que **resolver una modificación en vivo**: agregar o modificar un endpoint, un consumo o una regla de contexto. Esta guía resume el recorrido de una petición en GymTrack y trae tres ejercicios de práctica (probados) para llegar preparado.
 
 ## Antes de empezar
 
@@ -148,6 +148,42 @@ Probar: `http://localhost:3000/api/routines?muscleGroup=Pierna` → solo "Pierna
    ```
 
 **Qué explicar:** las rutinas creadas sin conexión tienen id negativo (temporal), por eso no se consulta al servidor hasta que se sincronizan.
+
+## Ejercicio 4: agregar una regla de contexto (R4)
+
+**Objetivo:** cambiar el comportamiento según el contexto sin tocar la interfaz.
+
+En `src/app/core/context/rules.ts`, agregar `'R4'` al tipo `RuleId` y una entrada al final de `RULES`:
+
+```ts
+export type RuleId = 'R1' | 'R2' | 'R3' | 'R4';
+
+// ...dentro de RULES, después de R3:
+{
+  id: 'R4',
+  name: 'Fuera y sin conexión',
+  condition: 'Fuera del gimnasio Y sin conexión',
+  effect: 'Se avisa que los cambios se enviarán al recuperar la conexión.',
+  applies: (ctx) => ctx.inGym === false && !ctx.online,
+},
+```
+
+La pestaña Gym → Contexto recorre `RULES`, así que R4 aparece sola. Para demostrarla, agregar una prueba en `rules.test.ts` y correr `npm run test:unit` (pasan 19):
+
+```ts
+it('R4: fuera del gimnasio y sin conexión', () => {
+  assert.deepEqual(decide({ ...base, online: false }).active, ['R4']);
+});
+```
+
+**Cambios rápidos que también pueden pedir:**
+
+| Cambio | Dónde |
+| --- | --- |
+| Radio del gimnasio (150 m) | `GYM_RADIUS_M` en `location.service.ts` |
+| Umbral de batería (20 %) | `LOW_BATTERY` en `rules.ts` (actualizar la prueba del 20 % exacto) |
+| Sensibilidad del contador | En `motion.service.ts`, `new RepCounter()` acepta `(umbralAlto, umbralBajo, msMínimos)`; por defecto `(3, 1.2, 500)` |
+| Que R1 no pida conexión | Quitar `&& ctx.online` en R1 (y la prueba de E2 dejará de pasar: explicar por qué) |
 
 ## Si piden otra cosa
 

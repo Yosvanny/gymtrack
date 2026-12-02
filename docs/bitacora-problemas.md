@@ -14,6 +14,12 @@ Problemas reales encontrados durante el desarrollo de GymTrack y cómo se soluci
 | 8 | 1 dic 2026 | La API no encontraba la base de datos en Windows | Construir la ruta con `fileURLToPath` | Sí |
 | 9 | 1 dic 2026 | El ícono del botón "Agregar foto" no se veía (lima sobre lima) | Limitar el estilo a `.empty > ion-icon` | Sí |
 | 10 | 1 dic 2026 | Los selectores Antes/Después se salían de la pantalla del teléfono | `min-width: 0` y mostrar solo la nota o la fecha | Sí |
+| 11 | 1 dic 2026 | Prueba de distancia con un valor esperado incorrecto (750 km en vez de 764.7) | Verificar con el elipsoide WGS84 y corregir la prueba | Sí |
+| 12 | 1 dic 2026 | El acelerómetro no daba datos en Chrome: también pide permiso, no solo iOS | Pedirlo en iOS y navegador; en Android no | Sí |
+| 13 | 1 dic 2026 | Sin acelerómetro no aparecía el aviso | Pasar el estado final a `stop()` | Sí |
+| 14 | 1 dic 2026 | Aviso de error de ubicación con coordenadas válidas en pantalla | Ignorar errores pasajeros si ya hay ubicación | Sí |
+| 15 | 1 dic 2026 | El seguimiento de ubicación seguía activo en segundo plano | Detenerlo con `visibilitychange` | Sí |
+| 16 | 1 dic 2026 | "Ubicación aproximada" de Android 12+ se tomaba como permiso rechazado | Aceptar `coarseLocation` | Sí |
 
 ---
 
@@ -102,3 +108,7 @@ error: remote origin already exists.
 **Causa:** cada opción mostraba fecha y nota completas, y los elementos flex no se encogen por debajo de su contenido.
 
 **Solución:** `min-width: 0` en los selectores y mostrar solo la nota (o la fecha si no hay nota), recortada con puntos suspensivos.
+
+## 11 a 16. Unidad III
+
+El detalle de cada uno (dónde estaba, cómo se detectó y el código antes y después) está en [auditoria.md](auditoria.md).

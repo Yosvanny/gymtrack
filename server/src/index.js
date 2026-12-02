@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import { seedIfEmpty } from './db.js';
 import { HttpError } from './errors.js';
+import { checkinsRouter } from './routes/checkins.js';
 import { exercisesRouter } from './routes/exercises.js';
 import { routinesRouter } from './routes/routines.js';
 import { sessionsRouter } from './routes/sessions.js';
@@ -29,6 +30,7 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok', time: new Date().t
 app.use('/api/exercises', exercisesRouter);
 app.use('/api/routines', routinesRouter);
 app.use('/api/sessions', sessionsRouter);
+app.use('/api/checkins', checkinsRouter);
 
 // Ruta inexistente
 app.use((req, res) => {

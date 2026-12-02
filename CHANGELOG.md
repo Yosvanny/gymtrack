@@ -1,5 +1,17 @@
 # Cambios
 
+## 3.0.0 (diciembre 2026)
+
+Versión final: **Context-Aware Ionic App** (unidad III).
+
+- **Geolocalización** (Capacitor Geolocation): pestaña Gym con latitud, longitud y precisión; "mi gimnasio" con distancia (Haversine); permisos pedidos solo al tocar el botón; ubicación aproximada aceptada; errores con mensaje para cada caso; el seguimiento se pausa en segundo plano.
+- **Sensores**: acelerómetro (Capacitor Motion) con valores X, Y, Z, gráfica y contador de repeticiones con vibración (Haptics); batería (Capacitor Device).
+- **Contexto**: 3 variables (ubicación, conexión, batería) y 3 reglas en `rules.ts`: R1 registrar asistencia, R2 modo gimnasio, R3 ahorro de batería.
+- **API**: `GET` y `POST /api/checkins`, tabla `checkins`.
+- **Pruebas**: `npm run test:unit` (18) y `npm run test:api` (9) con `node --test`.
+- **Auditoría**: `docs/auditoria.md` con pruebas, errores encontrados y correcciones.
+- Android: permisos de ubicación y vibración; `versionCode 3`, `versionName 3.0.0`.
+
 ## 2.0.0 (diciembre 2026)
 
 Versión para el examen de la unidad II: **Connected Ionic App**.

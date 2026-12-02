@@ -34,6 +34,10 @@ export const routes: Routes = [
           import('./pages/routine-detail/routine-detail.page').then((m) => m.RoutineDetailPage),
       },
       {
+        path: 'gym',
+        loadComponent: () => import('./pages/gym/gym.page').then((m) => m.GymPage),
+      },
+      {
         path: 'progress',
         loadComponent: () => import('./pages/progress/progress.page').then((m) => m.ProgressPage),
       },

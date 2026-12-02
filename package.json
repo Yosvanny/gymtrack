@@ -1,12 +1,14 @@
 {
   "name": "gymtrack",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "test:unit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"src/**/*.test.ts\"",
+    "test:api": "npm --prefix server test",
     "build:android": "ng build && npx cap sync android",
     "api": "npm --prefix server start",
     "api:dev": "npm --prefix server run dev"
@@ -22,7 +24,11 @@
     "@capacitor/android": "^9.0.0",
     "@capacitor/camera": "^9.0.0",
     "@capacitor/core": "^9.0.0",
+    "@capacitor/device": "^9.0.2",
     "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/geolocation": "^9.0.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/motion": "^9.0.2",
     "@capacitor/network": "^9.0.2",
     "@capacitor/preferences": "^9.0.2",
     "@ionic/angular": "^9.0.14",

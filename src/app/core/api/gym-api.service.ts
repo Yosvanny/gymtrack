@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { Observable, firstValueFrom, timeout } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Exercise, Routine, RoutineData, WorkoutSession } from '../models';
+import { Checkin, CheckinData, Exercise, Routine, RoutineData, WorkoutSession } from '../models';
 import { toApiError } from './api-error';
 
 /**
@@ -65,6 +65,15 @@ export class GymApiService {
 
   deleteSession(id: number): Promise<void> {
     return this.send(this.http.delete<void>(`${this.base}/sessions/${id}`));
+  }
+
+  // ---------- Asistencias ----------
+  getCheckins(): Promise<Checkin[]> {
+    return this.send(this.http.get<Checkin[]>(`${this.base}/checkins`));
+  }
+
+  createCheckin(data: CheckinData): Promise<Checkin> {
+    return this.send(this.http.post<Checkin>(`${this.base}/checkins`, data));
   }
 
   /** Aplica el límite de tiempo y convierte los errores en ApiError. */

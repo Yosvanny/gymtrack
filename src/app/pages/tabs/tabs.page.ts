@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { barbell, camera, home } from 'ionicons/icons';
+import { barbell, camera, home, location } from 'ionicons/icons';
 
 @Component({
   selector: 'app-tabs',
@@ -17,6 +17,10 @@ import { barbell, camera, home } from 'ionicons/icons';
           <ion-icon name="barbell" />
           <ion-label>Rutinas</ion-label>
         </ion-tab-button>
+        <ion-tab-button tab="gym">
+          <ion-icon name="location" />
+          <ion-label>Gym</ion-label>
+        </ion-tab-button>
         <ion-tab-button tab="progress">
           <ion-icon name="camera" />
           <ion-label>Progreso</ion-label>
@@ -27,6 +31,6 @@ import { barbell, camera, home } from 'ionicons/icons';
 })
 export class TabsPage {
   constructor() {
-    addIcons({ home, barbell, camera });
+    addIcons({ home, barbell, location, camera });
   }
 }

@@ -1,0 +1,87 @@
+.gt-card { margin-bottom: 14px; }
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  ion-icon { color: var(--ion-color-primary); font-size: 1.2rem; }
+  .chip { margin-left: auto; }
+}
+
+.chip.ok { color: var(--ion-color-primary); }
+.chip.bad { color: var(--ion-color-danger); }
+
+.coords, .axes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  div { background: var(--gt-surface-2); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; }
+  span { font-size: 0.75rem; }
+  strong { font-variant-numeric: tabular-nums; }
+}
+.axes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; align-items: center; }
+
+.error-box {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 196, 9, 0.12);
+  color: #ffd25a;
+  font-size: 0.85rem;
+  ion-icon { flex-shrink: 0; margin-top: 2px; }
+}
+
+.gym-name { margin: 0 0 4px; font-weight: 800; }
+.distance { margin: 0; color: var(--gt-muted); }
+.distance.inside { color: var(--ion-color-primary); font-weight: 600; }
+
+.spark {
+  width: 100%;
+  height: 60px;
+  margin-top: 12px;
+  polyline { fill: none; stroke: var(--ion-color-primary); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .gravity { stroke: var(--gt-muted); stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+}
+
+.small { font-size: 0.8rem; }
+.center { text-align: center; }
+
+.reps { text-align: center; display: flex; flex-direction: column; align-items: center; }
+.reps-count { font-size: 3.5rem; line-height: 1.1; color: var(--ion-color-primary); font-variant-numeric: tabular-nums; }
+
+.explain { margin: 4px 4px 20px; line-height: 1.45; }
+
+.vars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  .var { display: flex; flex-direction: column; gap: 4px; padding: 12px; margin: 0; }
+  span { font-size: 0.75rem; }
+  strong { font-size: 0.9rem; }
+}
+
+.rule {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+  opacity: 0.65;
+  ion-icon { font-size: 1.4rem; flex-shrink: 0; color: var(--gt-muted); }
+  p { margin: 4px 0 0; }
+  &.active { opacity: 1; outline: 1px solid var(--ion-color-primary); ion-icon { color: var(--ion-color-primary); } }
+}
+
+.checkin {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 2px 0;
+  font-size: 0.85rem;
+  border-top: 1px solid var(--gt-surface-2);
+  margin-top: 10px;
+}
